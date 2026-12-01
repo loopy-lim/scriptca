@@ -6,13 +6,17 @@ import type { HostCategory } from './types';
  */
 const ko = {
   meta: {
-    title: 'scriptca — 하나의 TypeScript 코어, 모든 런타임',
+    title: 'scriptca — TypeScript로 쓰는 빠른 WASM 계산',
   },
   nav: {
-    usage: '가이드',
+    why: '왜 scriptca?',
+    usage: '시작 가이드',
+    mainLabel: '주요 메뉴',
+    menu: '모바일 메뉴',
+    skip: '본문 바로 가기',
     demo: '데모',
     hosts: '호스트',
-    bench: '성능',
+    bench: 'WASM 성능',
     docs: '문서',
     github: 'GitHub',
     langAria: '언어 전환 (현재: 한국어)',
@@ -20,47 +24,50 @@ const ko = {
     themeDarkAria: '라이트 모드 켜기',
   },
   hero: {
-    eyebrow: 'Bun · Node · Deno · Tauri · React Native · Lynx · Workers · Vite · Next',
-    title1: '하나의 TypeScript 코어.',
-    title2: '모든 런타임.',
-    sub: 'TypeScript를 scriptc로 네이티브 라이브러리와 WASM으로 컴파일하고, 모든 호스트에 타입 안전 클라이언트를 생성합니다.',
-    ctaPrimary: '시작하기',
-    ctaSecondary: '라이브 데모 보기',
-    quickstartLabel: '빠른 시작',
-    quickstart: `bunx @unikit-bridge/scriptca init demo --host bun
-cd demo
+    eyebrow: 'TypeScript → WASM',
+    title1: 'TypeScript로 쓰는',
+    title2: '빠른 WASM 계산.',
+    sub: '수치 적분과 재귀 호출에서 WASM이 같은 JS 구현보다 빨랐습니다. scriptca로 컴파일한 코어를 내 브라우저에서도 비교해 보세요.',
+    ctaPrimary: 'WASM이 빠른 사례 보기',
+    ctaSecondary: '같은 코어 재사용 보기',
+    proofLabel: '브라우저 실측',
+    wasmWins: 'WASM이 더 빠름',
+    proofNote: '같은 TypeScript 소스 · 5회 실행 중앙값 · 호출당 시간, 짧을수록 빠름',
+    quickstartLabel: '소스에서 시작하기',
+    quickstart: `git clone https://github.com/loopy-lim/scriptca
+cd scriptca
 bun install
-bun run doctor && bun run build && bun start
-# → {"sum":42,"hi":"hello, bun"}`,
-    quickstartNote: 'docs/getting-started.md 기준 검증 완료.',
+bun run build
+bun run --filter @scriptca/site dev`,
+    quickstartNote: 'scriptca CLI는 아직 npm에 공개되지 않았습니다. 소스에서 빌드한 뒤 라이브 데모를 로컬로 실행할 수 있습니다.',
     router: {
       header: 'src/core.ts → 타깃 라우팅',
       badge: '1 core · N hosts',
       sourceLabel: '단일 입력 코어',
       sourceFile: 'src/core.ts',
-      sourceCode: 'export function add(a: number, b: number): number',
-      compilerLabel: 'scriptc + scriptca build',
-      compilerDetail: '한 코어 → 호스트별 클라이언트',
+      sourceCode: 'export function integrateSignal(a: number, b: number, tolerance: number): number',
       targetLabel: '타깃 호스트 선택',
       artifactLabel: '생성 산출물',
-      wiringLabel: '연결 방식',
-      callSiteLabel: '앱 호출부 (변경 없음)',
-      callSiteCode: `import { add } from './src/core';
-add(20, 22); // 42`,
+      callSiteLabel: '이 호스트의 호출부',
       targets: [
         {
           id: 'bun-node',
           label: 'Bun / Node',
           kind: 'NATIVE',
           artifact: 'libcore.so · core.node',
-          wiring: 'bun:ffi 또는 타입 N-API 애드온으로 직접 호출',
+          wiring: 'Bun은 bun:ffi, Node는 타입 N-API 애드온을 우선 사용',
+          callSiteCode: `import { createClient } from '@unikit-bridge/scriptca-client';
+const core = await createClient();
+core.integrateSignal(0, 1, 1e-13);`,
         },
         {
           id: 'browser',
-          label: 'Vite / Next',
+          label: '브라우저',
           kind: 'WASM DROP-IN',
           artifact: 'core.wasm · browser.ts',
-          wiring: '플러그인 resolveId가 ./core import를 가로채 연결',
+          wiring: 'Vite 또는 Next.js webpack 플러그인이 기존 import를 WASM에 연결',
+          callSiteCode: `import { integrateSignal } from './src/core';
+integrateSignal(0, 1, 1e-13);`,
         },
         {
           id: 'workers',
@@ -68,21 +75,38 @@ add(20, 22); // 42`,
           kind: 'WORKERD',
           artifact: 'workers.ts · CompiledWasm',
           wiring: 'workerd export 조건으로 정적 WASM import 해석',
+          callSiteCode: `import { createClient } from '@unikit-bridge/scriptca-client';
+const core = await createClient();
+core.integrateSignal(0, 1, 1e-13);`,
         },
         {
           id: 'mobile',
           label: 'RN / Expo',
           kind: 'BRIDGE',
           artifact: 'react-native.ts · libcore.a',
-          wiring: 'metro.config.js의 withScriptcaMetro()가 브리지 연결',
+          wiring: 'Metro 플러그인이 기존 import를 비동기 네이티브 브리지에 연결',
+          callSiteCode: `import { integrateSignal } from './src/core';
+await integrateSignal(0, 1, 1e-13);`,
         },
       ],
     },
   },
+  strengths: {
+    eyebrow: '왜 scriptca?',
+    title: '코어는 하나. 호스트별 연결은 자동으로.',
+    sub: '브라우저와 서버가 같은 계산 규칙을 공유하고, 타입 선언과 런타임 연결 코드를 반복해서 작성하지 않습니다.',
+    items: [
+      { title: '같은 로직을 다시 쓰지 않습니다', body: '브라우저 미리보기는 WASM, 서버 파일 생성은 네이티브. 이미지, 검증 규칙, 계산 엔진의 소스는 하나로 유지합니다.', link: '픽셀 일치 데모' },
+      { title: '타입이 있는 클라이언트를 생성합니다', body: '호환되는 named export에서 매개변수명, 타입, JSDoc을 읽어 호스트별 클라이언트를 만듭니다. 기본 경로에는 별도 ABI 선언이 필요 없습니다.', link: '타입 추론과 설정' },
+      { title: '지원 번들러에서는 기존 import를 유지합니다', body: 'Vite나 Next.js webpack의 드롭인 플러그인이 기존 core import를 컴파일된 클라이언트에 연결합니다. Turbopack 등에서는 생성 패키지를 직접 가져옵니다.', link: '드롭인 지원 범위' },
+      { title: '배포 전에 호환성 변경을 잡습니다', body: '생성된 계약을 CI에서 비교해 export 삭제나 시그니처 변경을 실패로 처리할 수 있습니다. 동작의 정확성은 별도 테스트로 확인합니다.', link: 'CI 계약 검사' },
+      { title: '개발 중 같은 빌드를 반복하지 않습니다', body: 'build --watch로 코어 편집을 따라가고, 변경이 없으면 빌드 캐시를 사용합니다. doctor로 도구와 생성 클라이언트 연결 상태를 확인합니다.', link: '개발 가이드' },
+    ],
+  },
   usage: {
     eyebrow: '사용 가이드',
     title: '언제, 어떻게 쓰나요',
-    sub: '무거운 연산은 코어로, 가벼운 호출은 TS에.',
+    sub: '공유할 계산을 코어에 두고, UI·파일 인코딩·네트워크는 각 호스트에 남깁니다.',
     steps: [
       {
         title: '코어 작성',
@@ -108,43 +132,65 @@ add(20, 22); // 42`,
     goodItems: [
       '재귀·탐색 등 호출이 많은 계산 — 트리 순회, 백트래킹',
       '패스마다 버퍼를 새로 만드는 파이프라인·시뮬레이션',
-      '네이티브 실행의 이미지·큰 버퍼 처리 (Uint8Array를 한 번에 넘기기)',
-      '메모리 격리가 필요한 로직',
+      '브라우저 미리보기와 서버 출력이 공유할 이미지 처리',
+      '호스트 간 같은 결과가 필요한 검증·계산 규칙',
     ],
     badTitle: 'TS에 남겨두세요',
     badItems: [
-      '짧은 문자열을 잦게 왕복하는 호출 — 경계 비용이 약 2배',
+      '짧은 문자열을 자주 주고받는 호출 — 변환 비용이 반복됨',
       '한 번뿐인 가벼운 연산 — 오버헤드가 이득보다 큼',
     ],
-    badHint: '꼭 넘겨야 한다면 batch()로 묶거나 굵은 함수 하나로 합치세요.',
+    badHint: '경계를 넘어야 한다면 여러 작업을 하나의 코어 함수로 묶으세요.',
     benchLink: '수치 근거는 성능 섹션에서',
+    sourceGuide: '소스 설치와 앱 생성 가이드',
   },
   demo: {
-    eyebrow: '라이브 데모',
-    title: '이 페이지 자체가 데모입니다',
-    sub: '이 사이트의 src/core.ts를 WASM으로 컴파일해 브라우저에서 실행합니다.',
-    badge: '브라우저 WASM',
-    sourceTitle: 'src/core.ts',
-    importNote: "import { pipelineStats, fibTree } from '../core'",
+    eyebrow: '추가 이점 · 코어 재사용',
+    title: '같은 코어가 만드는 같은 결과',
+    sub: '브라우저에서 WASM으로 생성한 픽셀을, 같은 소스의 Node 네이티브 빌드에서 생성한 픽셀과 비교해 보세요.',
+    badge: 'WASM + 네이티브',
+    sourceTitle: '공유 코어 예제',
     run: '실행',
     running: '측정 중…',
     result: '결과',
     wasmTime: 'WASM',
     jsTime: '순수 JS',
-    avgOf: '평균',
+    avgOf: '라운드 절사평균',
     callsUnit: '회',
+    faster: '빠름',
+    nearTie: '비슷한 시간 (차이 5% 미만)',
     tabs: {
-      calcium: {
-        label: 'calcium',
-        desc: '스프레드시트 엔진. 셀을 편집하고 10만 셀 재계산을 JS 트윈과 비교합니다.',
-        abi: 'wbRecalc · dirty grid',
-        code: `const eng = await createClient()
-const js = createTwin()
+      image: {
+        label: '이미지 생성',
+        desc: '프리셋을 선택하면 브라우저가 픽셀을 다시 계산합니다. Node 네이티브로 생성한 기준 PNG도 받을 수 있습니다.',
+        abi: 'RGBA → PNG',
+        code: `// 브라우저: Vite 드롭인이 WASM 실행
+import { mandelbrotRgba } from '../../core';
+const preview = mandelbrotRgba(...args);
 
-eng.wbSetFormula(idx, enc('=SUM(A1:A5)'))
-eng.wbRecalcDirty()
-eng.benchBuild(100_000)
-eng.benchRecalc(1)`,
+// Node: 같은 코어의 네이티브 빌드 실행
+const native = createClientSync();
+const reference = native.mandelbrotRgba(...args);`,
+        source: 'site/src/core.ts · mandelbrotRgba',
+        presetLabel: '이미지 프리셋',
+        presets: { overview: '전체 보기', spiral: '소용돌이', valley: '골짜기' },
+        canvasLabel: '브라우저 WASM이 생성한 만델브로 프랙털 이미지',
+        browserLabel: '브라우저 WASM',
+        browserPng: '브라우저 PNG',
+        nativePng: 'Node 네이티브 PNG',
+        sourceLink: '재현 방법',
+        status: { loading: '픽셀 계산·검증 중…', match: '네이티브와 픽셀 일치', mismatch: '네이티브와 픽셀 불일치', unavailable: '기준값을 확인할 수 없음', renderError: '이미지 생성 실패' },
+        note: '속도 비교가 아닙니다. 압축 전 RGBA의 SHA-256으로 두 실행 경로의 픽셀 일치를 확인합니다.',
+      },
+      calcium: {
+        label: 'Calcium 계산 엔진',
+        desc: '시트의 수식을 편집해 보세요. 같은 계산 코어를 브라우저와 서버에서 재사용하는 예제입니다.',
+        abi: '수식 입력 · 증분 재계산',
+        code: `const engine = await createClient();
+engine.wbSetFormula(idx, enc('=SUM(A1:A5)'));
+engine.wbRecalcDirty();
+const value = engine.wbGet(idx);`,
+        source: 'examples/calcium/src/core.ts',
         sheetTitle: '시트 · 8×15',
         fxLabel: '수식',
         gridLabel: 'calcium 시트',
@@ -165,23 +211,21 @@ eng.benchRecalc(1)`,
         parityOk: '체크섬 일치',
         parityBad: '체크섬 불일치',
         faster: '더 빠름',
-        raceNote: '브라우저마다 수치가 다릅니다.',
+        raceNote: '증분은 전체 체크섬 스캔을 포함합니다. 실행 시간은 브라우저마다 달라집니다.',
+      },
+      signal: {
+        label: '수치 적분',
+        desc: '같은 적응형 심프슨 알고리즘으로 신호 아래 면적을 구합니다. 오차가 큰 구간만 재귀적으로 나누며, 0–1과 0–0.875 구간을 번갈아 측정합니다.',
+        mismatch: 'WASM과 JS의 계산값이 일치하지 않아 속도 비교를 중단했습니다.',
       },
       pipeline: {
-        label: 'pipeline',
-        desc: '패스마다 Float64Array를 새로 할당하는 3-패스 파이프라인.',
-        abi: '(bytes) → f64 · 3 buffers',
-        code: `const xs = new Float64Array(n)  // normalize
-const dx = new Float64Array(n)  // diff
-const sm = new Float64Array(n)  // smooth`,
+        label: '버퍼 파이프라인',
+        desc: 'WASM과 JS 모두 세 패스마다 새 버퍼를 할당합니다. 환경에 따라 승자가 달라지며 버퍼 재사용 구현과의 비교는 아닙니다.',
         size: '크기 (64–2048 KB)',
       },
       fib: {
-        label: 'fib',
-        desc: '반복은 JIT과 대등하고, 재귀는 호출 프레임 비용에서 wasm이 앞섭니다.',
-        abi: '(f64) → f64 · fib vs fibTree',
-        code: `export function fib(n: number): number
-export function fibTree(n: number): number`,
+        label: '재귀 호출',
+        desc: '같은 알고리즘을 비교합니다. 재귀는 호출이 많은 예제이며, 반복 구현이 문제 자체를 푸는 데 더 효율적입니다.',
         modeLabel: '구현',
         modeLabels: { iter: '반복', tree: '재귀' },
         n: 'n (10–78)',
@@ -197,6 +241,7 @@ export function fibTree(n: number): number`,
     eyebrow: '호스트',
     title: '앱이 도는 곳 어디서나',
     sub: '번들러 플러그인 또는 export 조건으로 호스트별 클라이언트를 연결합니다.',
+    routerLink: '호스트별 빌드와 호출 예제 보기',
     filters: [
       { id: 'all' as HostCategory, label: '전체 (11)' },
       { id: 'dropin' as HostCategory, label: '번들러 드롭인 (6)' },
@@ -220,29 +265,21 @@ export function fibTree(n: number): number`,
   },
   bench: {
     eyebrow: '성능',
-    title: '측정된 수치',
-    sub: 'examples/bench-core 실측 (M1 Max / linux-x64).',
-    tiles: [
-      { value: '~24.5 ns', label: 'Node 애드온 · 호출당', tag: 'native' },
-      { value: '~47 ns', label: 'Bun · 호출당', tag: 'native' },
-      { value: '48 ns', label: '브라우저 WASM · 호출당', tag: 'wasm' },
-      { value: '1.1 s → 166 ms', label: '콜드 → 웜 빌드 (6.4×)', tag: 'cache' },
-    ],
-    boundaryTitle: '호출 비용',
-    boundaryColumns: { op: '연산', cost: '비용 (linux-x64)', note: '메모' },
-    boundaryRows: [
-      { op: 'number 호출', cost: '5–20 ns', note: '직접 바인딩 / 타입 애드온' },
-      { op: 'string 왕복', cost: '~0.66–1.0 µs', note: '복사 + UTF-8' },
-      { op: 'string 배치', cost: '−31%', note: 'batch()로 N개를 한 번에' },
-      { op: '작은 string 다발', cost: '≈ 2× 지연', note: '묶거나 TS에 두기' },
-    ],
-    calloutTitle: '한 줄 요약',
-    calloutBody:
-      'V8·SpiderMonkey 모두 단순 루프를 네이티브급으로 컴파일하고, 정수 연산은 추측 최적화로 변환 비용조차 없앱니다 — wasm이 확실히 앞서는 건 호출 많은 재귀와 할당 잦은 파이프라인입니다.',
+    title: 'WASM이 더 빠른 경우',
+    sub: '동일 알고리즘과 입력으로 비교했습니다. 아래는 M1 Max · Chrome 158에서 확인한 결과이며, 직접 실행하면 내 브라우저의 수치를 볼 수 있습니다.',
+    signal: { title: '적응형 수치 적분' },
+    recursion: { title: '호출이 많은 재귀', scope: 'fib(30)과 fib(29)를 번갈아 실행한 실측입니다. 더 효율적인 반복 알고리즘과 비교한 수치는 아닙니다.' },
+    liveNote: '작업을 고르고 실행하면 이 브라우저의 WASM과 JS 시간을 나란히 보여줍니다.',
+    workloadLabel: '비교할 작업',
+    caveatTitle: '환경과 작업에 따라 달라집니다',
+    caveat: '파이프라인은 이전 Linux 실측에서 WASM이 앞섰지만 이번 Chrome에서는 JS가 빨랐습니다. 이미지 생성이나 작은 호출까지 WASM이 빠르다는 뜻은 아닙니다.',
+    browserEvidence: '이전 브라우저별 결과와 측정 방법',
+    method: '이번 측정값과 재현 방법',
+    tryLive: '내 브라우저에서 성능 비교하기',
   },
   footer: {
     tagline: '하나의 TypeScript 코어, 모든 런타임.',
-    links: { github: 'GitHub', npm: 'npm', docs: '문서', benchmarks: '벤치마크' },
+    links: { github: 'GitHub', unikit: 'UniKit 제품군', docs: '문서', benchmarks: '벤치마크' },
     license: 'MIT License',
   },
   common: {

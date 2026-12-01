@@ -1,0 +1,10 @@
+{
+  "width": 384,
+  "height": 216,
+  "iterations": 192,
+  "presets": [
+    { "id": "overview", "centerX": -0.55, "centerY": 0.0, "scale": 0.008333333333333333 },
+    { "id": "spiral", "centerX": -0.743643887, "centerY": 0.131825904, "scale": 0.00005208333333333334 },
+    { "id": "valley", "centerX": -0.743, "centerY": 0.116, "scale": 0.0005729166666666667 }
+  ]
+}

@@ -4,18 +4,20 @@ import { Hero } from './components/Hero';
 import { HostMatrix } from './components/HostMatrix';
 import { LiveDemo } from './components/LiveDemo';
 import { Nav } from './components/Nav';
+import { Strengths } from './components/Strengths';
 import { Usage } from './components/Usage';
 
 export default function App() {
   return (
     <>
       <Nav />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Hero />
-        <Usage />
-        <LiveDemo />
-        <HostMatrix />
         <Benchmarks />
+        <LiveDemo />
+        <Strengths />
+        <Usage />
+        <HostMatrix />
       </main>
       <Footer />
     </>

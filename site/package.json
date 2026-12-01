@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:core": "scriptca build --target wasm --hosts browser",
+    "build:core": "scriptca build --target both --hosts node,browser && node scripts/render-image-reference.mjs",
     "sync:calcium": "node scripts/sync-calcium.mjs",
     "dev": "bun run sync:calcium && bun run build:core && bun --bun vite",
     "build": "bun run sync:calcium && bun run build:core && bun --bun vite build && node scripts/postbuild.mjs",

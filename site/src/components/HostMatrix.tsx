@@ -12,6 +12,7 @@ import {
 
 import { useI18n, type HostCategory } from '../i18n';
 import { Section } from './Section';
+import { TargetRouter } from './TargetRouter';
 
 export function HostMatrix() {
   const { t } = useI18n();
@@ -47,6 +48,7 @@ export function HostMatrix() {
   return (
     <Section
       id="hosts"
+      index="05"
       eyebrow={t.hosts.eyebrow}
       title={t.hosts.title}
       sub={t.hosts.sub}
@@ -84,6 +86,10 @@ export function HostMatrix() {
           </TableBody>
         </Table>
       </div>
+      <details className="mt-5 max-w-xl rounded-xl border border-border p-4">
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-compute">{t.hosts.routerLink}</summary>
+        <div className="mt-4"><TargetRouter /></div>
+      </details>
     </Section>
   );
 }

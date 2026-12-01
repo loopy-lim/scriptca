@@ -25,7 +25,7 @@ const DemoPanels = lazy(() => import('./LiveDemoPanels'));
  * Catches failures of the lazy chunk above — module init errors surface as
  * render-phase errors through React.lazy, so this boundary actually fires.
  */
-class DemoErrorBoundary extends Component<
+export class DemoErrorBoundary extends Component<
   { children: ReactNode },
   { failed: boolean }
 > {
@@ -44,13 +44,13 @@ class DemoErrorBoundary extends Component<
   }
 }
 
-function DemoLoading() {
+export function DemoLoading() {
   const { t } = useI18n();
   return (
     <div className="grid gap-6 lg:grid-cols-12" aria-busy="true" aria-label={t.demo.loading}>
       <div className="h-52 animate-pulse rounded-lg bg-muted lg:col-span-5" />
       <div className="grid gap-4 lg:col-span-7">
-        <div className="h-9 w-72 animate-pulse rounded-md bg-muted" />
+        <div className="h-9 w-full max-w-72 animate-pulse rounded-md bg-muted" />
         <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
         <div className="h-10 w-1/2 animate-pulse rounded-md bg-muted" />
         <div className="mt-2 h-9 w-28 animate-pulse rounded-md bg-muted" />
@@ -82,6 +82,7 @@ export function LiveDemo() {
   return (
     <Section
       id="demo"
+      index="02"
       eyebrow={t.demo.eyebrow}
       title={t.demo.title}
       sub={t.demo.sub}

@@ -8,6 +8,13 @@
  * your browser, with zero call-site ceremony.
  */
 
+import { integrateSignal as integrateSignalTs } from './signal.js';
+
+/** Runs the same adaptive numerical integration used by the JS baseline. */
+export function integrateSignal(a: number, b: number, tolerance: number): number {
+  return integrateSignalTs(a, b, tolerance);
+}
+
 /** Adds two numbers. */
 export function add(a: number, b: number): number {
   return a + b;

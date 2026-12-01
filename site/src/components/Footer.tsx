@@ -1,13 +1,12 @@
 import { useI18n } from '../i18n';
-import { DOCS_URL, GITHUB_URL, NPM_PACKAGE, SITE_URL } from '../site';
+import { DOCS_URL, GITHUB_URL, SITE_URL, UNIKIT_URL } from '../site';
 
 export function Footer() {
   const { t } = useI18n();
-  const npmUrl = `https://www.npmjs.com/package/${NPM_PACKAGE}`;
 
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto w-full max-w-6xl px-6 py-12">
+      <div className="site-shell py-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
             <div className="flex items-center gap-2.5">
@@ -28,12 +27,10 @@ export function Footer() {
               {t.footer.links.github}
             </a>
             <a
-              href={npmUrl}
-              target="_blank"
-              rel="noreferrer"
+              href={UNIKIT_URL}
               className="text-muted-foreground web:transition-colors web:hover:text-foreground"
             >
-              {t.footer.links.npm}
+              {t.footer.links.unikit}
             </a>
             <a
               href={DOCS_URL}
