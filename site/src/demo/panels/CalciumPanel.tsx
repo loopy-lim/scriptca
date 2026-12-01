@@ -489,10 +489,9 @@ export function CalciumPanel() {
         </div>
       ) : null}
 
-      {/* ---------- part 2: the 100k-cell race ---------- */}
-      <section className="mt-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-medium leading-none">{copy.raceTitle}</p>
+      <details className="mt-6 rounded-lg border border-border p-4">
+        <summary className="cursor-pointer text-sm font-medium">{copy.raceTitle}</summary>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <Button onPress={() => void runRace()} disabled={racing} size="sm">
             <span className="inline-flex flex-row items-center gap-1.5">
               <Play className="size-3.5" />
@@ -523,7 +522,7 @@ export function CalciumPanel() {
         ) : null}
 
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{copy.raceNote}</p>
-      </section>
+      </details>
     </div>
   );
 }

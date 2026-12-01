@@ -3,13 +3,17 @@ import type { Dict } from './index';
 /** English dictionary — must mirror every key in `ko.ts`. */
 const en: Dict = {
   meta: {
-    title: 'scriptca — one TypeScript core, every runtime',
+    title: 'scriptca — fast WASM workloads in TypeScript',
   },
   nav: {
-    usage: 'Usage',
+    why: 'Why scriptca?',
+    usage: 'Get started',
+    mainLabel: 'Main navigation',
+    menu: 'Mobile menu',
+    skip: 'Skip to content',
     demo: 'Demo',
     hosts: 'Hosts',
-    bench: 'Benchmarks',
+    bench: 'WASM performance',
     docs: 'Docs',
     github: 'GitHub',
     langAria: 'Switch language (current: English)',
@@ -17,69 +21,89 @@ const en: Dict = {
     themeDarkAria: 'Switch to light mode',
   },
   hero: {
-    eyebrow: 'Bun · Node · Deno · Tauri · React Native · Lynx · Workers · Vite · Next',
-    title1: 'One TypeScript core.',
-    title2: 'Every runtime.',
-    sub: 'scriptc compiles TypeScript to native libraries and WASM; scriptca emits type-safe clients for every host.',
-    ctaPrimary: 'Get started',
-    ctaSecondary: 'Try the live demo',
-    quickstartLabel: 'Quickstart',
-    quickstart: `bunx @unikit-bridge/scriptca init demo --host bun
-cd demo
+    eyebrow: 'TypeScript → WASM',
+    title1: 'Write TypeScript.',
+    title2: 'Run hot paths in WASM.',
+    sub: 'WASM beat the same JS implementations on numerical integration and call-heavy recursion. Compare both paths in your browser with a core compiled by scriptca.',
+    ctaPrimary: 'See where WASM wins',
+    ctaSecondary: 'See core reuse',
+    proofLabel: 'Measured in browser',
+    wasmWins: 'faster in WASM',
+    proofNote: 'Same TypeScript source · median of five runs · time per call, lower is better',
+    quickstartLabel: 'Start from source',
+    quickstart: `git clone https://github.com/loopy-lim/scriptca
+cd scriptca
 bun install
-bun run doctor && bun run build && bun start
-# → {"sum":42,"hi":"hello, bun"}`,
-    quickstartNote: 'Verified end-to-end against docs/getting-started.md.',
+bun run build
+bun run --filter @scriptca/site dev`,
+    quickstartNote: 'The scriptca CLI is not published to npm yet. Build it from source to run these demos locally.',
     router: {
       header: 'src/core.ts → target routing',
       badge: '1 core · N hosts',
       sourceLabel: 'Single input core',
       sourceFile: 'src/core.ts',
-      sourceCode: 'export function add(a: number, b: number): number',
-      compilerLabel: 'scriptc + scriptca build',
-      compilerDetail: 'one core → per-host clients',
+      sourceCode: 'export function integrateSignal(a: number, b: number, tolerance: number): number',
       targetLabel: 'Select target host',
       artifactLabel: 'Emitted artifact',
-      wiringLabel: 'Resolution',
-      callSiteLabel: 'App call site (unchanged)',
-      callSiteCode: `import { add } from './src/core';
-add(20, 22); // 42`,
+      callSiteLabel: 'Call site on this host',
       targets: [
         {
           id: 'bun-node',
           label: 'Bun / Node',
           kind: 'NATIVE',
           artifact: 'libcore.so · core.node',
-          wiring: 'Direct native call via bun:ffi or typed N-API addon',
+          wiring: 'Bun prefers bun:ffi; Node prefers the typed N-API addon',
+          callSiteCode: `import { createClient } from '@unikit-bridge/scriptca-client';
+const core = await createClient();
+core.integrateSignal(0, 1, 1e-13);`,
         },
         {
           id: 'browser',
-          label: 'Vite / Next',
+          label: 'Browser',
           kind: 'WASM DROP-IN',
           artifact: 'core.wasm · browser.ts',
-          wiring: 'Plugin resolveId intercepts ./core imports automatically',
+          wiring: 'The Vite or Next.js webpack plugin routes the existing import to WASM',
+          callSiteCode: `import { integrateSignal } from './src/core';
+integrateSignal(0, 1, 1e-13);`,
         },
         {
           id: 'workers',
           label: 'Workers',
           kind: 'WORKERD',
           artifact: 'workers.ts · CompiledWasm',
-          wiring: 'workerd export condition resolves static WASM import',
+          wiring: 'The workerd export condition resolves a static WASM import',
+          callSiteCode: `import { createClient } from '@unikit-bridge/scriptca-client';
+const core = await createClient();
+core.integrateSignal(0, 1, 1e-13);`,
         },
         {
           id: 'mobile',
           label: 'RN / Expo',
           kind: 'BRIDGE',
           artifact: 'react-native.ts · libcore.a',
-          wiring: 'withScriptcaMetro() in metro.config.js wires the bridge',
+          wiring: 'The Metro plugin routes the existing import to an async native bridge',
+          callSiteCode: `import { integrateSignal } from './src/core';
+await integrateSignal(0, 1, 1e-13);`,
         },
       ],
     },
   },
+  strengths: {
+    eyebrow: 'Why scriptca?',
+    title: 'One core. Generated connections for each host.',
+    sub: 'Share the same rules across browser and server without rewriting type declarations or runtime bindings.',
+    items: [
+      { title: 'Reuse the logic, not just the idea', body: 'Preview in browser WASM and generate files natively on the server. Keep one source for image processing, validation, or calculation.', link: 'See the pixel match' },
+      { title: 'Generate typed clients', body: 'Generate per-host clients from supported named exports, preserving parameter names, types, and JSDoc. No separate ABI declaration is needed on the default path.', link: 'Type inference and config' },
+      { title: 'Keep imports on supported bundlers', body: 'Vite and Next.js webpack can route existing core imports to the compiled client. On hosts such as Turbopack, import the generated package instead.', link: 'Drop-in support' },
+      { title: 'Catch API changes before release', body: 'Compare generated contracts in CI to reject removed exports and changed signatures. Test behavior separately.', link: 'CI contract checks' },
+      { title: 'Skip redundant builds', body: 'Watch rebuilds when the core changes; the build cache skips compilation when inputs stay the same. Doctor checks the toolchain and generated client link.', link: 'Development guide' },
+    ],
+  },
   usage: {
     eyebrow: 'Usage',
     title: 'When to use it, and how',
-    sub: 'Heavy work goes in the core; light calls stay in TypeScript.',
+    sub: 'Put shared calculation in the core; keep UI, file encoding, and networking in each host.',
     steps: [
       {
         title: 'Write the core',
@@ -105,43 +129,65 @@ add(20, 22); // 42`,
     goodItems: [
       'Call-heavy recursion and search — tree walks, backtracking',
       'Pipelines and simulations that build fresh buffers per pass',
-      'Image and large-buffer work on native hosts (one Uint8Array handoff)',
-      'Logic that needs memory isolation',
+      'Image processing shared by browser previews and server output',
+      'Validation and calculation rules that must agree across hosts',
     ],
     badTitle: 'Keep in TypeScript',
     badItems: [
-      'Chatty short-string calls — the boundary costs about 2×',
+      'Frequent small string calls that repeatedly pay conversion costs',
       'One-shot trivial math — overhead outweighs the win',
     ],
-    badHint: 'If you must cross, batch() them or merge into one coarse export.',
+    badHint: 'If you must cross the boundary, group several operations into one core function.',
     benchLink: 'See the measured numbers',
+    sourceGuide: 'Install from source and scaffold an app',
   },
   demo: {
-    eyebrow: 'Live demo',
-    title: 'This page is the demo',
-    sub: 'This site’s src/core.ts compiled to WASM, running in your browser.',
-    badge: 'browser WASM',
-    sourceTitle: 'src/core.ts',
-    importNote: "import { pipelineStats, fibTree } from '../core'",
+    eyebrow: 'Also: core reuse',
+    title: 'Same core, same result',
+    sub: 'Compare pixels generated by WASM in your browser with pixels from a native Node build of the same TypeScript source.',
+    badge: 'WASM + native',
+    sourceTitle: 'Shared core examples',
     run: 'Run',
     running: 'measuring…',
     result: 'Result',
     wasmTime: 'WASM',
     jsTime: 'plain JS',
-    avgOf: 'avg',
+    avgOf: 'round trimmed mean',
     callsUnit: 'calls',
+    faster: 'faster',
+    nearTie: 'Comparable times (under 5% apart)',
     tabs: {
-      calcium: {
-        label: 'calcium',
-        desc: 'Spreadsheet engine. Edit cells, then compare a 100k-cell recalc to the JS twin.',
-        abi: 'wbRecalc · dirty grid',
-        code: `const eng = await createClient()
-const js = createTwin()
+      image: {
+        label: 'Image generation',
+        desc: 'Select a preset to render it in your browser. You can also download the reference PNG generated natively in Node.',
+        abi: 'RGBA → PNG',
+        code: `// Browser: the Vite drop-in runs WASM
+import { mandelbrotRgba } from '../../core';
+const preview = mandelbrotRgba(...args);
 
-eng.wbSetFormula(idx, enc('=SUM(A1:A5)'))
-eng.wbRecalcDirty()
-eng.benchBuild(100_000)
-eng.benchRecalc(1)`,
+// Node: run the native build of the same core
+const native = createClientSync();
+const reference = native.mandelbrotRgba(...args);`,
+        source: 'site/src/core.ts · mandelbrotRgba',
+        presetLabel: 'Image presets',
+        presets: { overview: 'Overview', spiral: 'Spiral', valley: 'Valley' },
+        canvasLabel: 'Mandelbrot fractal rendered by browser WASM',
+        browserLabel: 'Browser WASM',
+        browserPng: 'Browser PNG',
+        nativePng: 'Node native PNG',
+        sourceLink: 'Reproduce it',
+        status: { loading: 'Rendering and checking pixels…', match: 'Pixels match native', mismatch: 'Pixels differ from native', unavailable: 'Reference unavailable', renderError: 'Image rendering failed' },
+        note: 'This is not a speed comparison. SHA-256 of the uncompressed RGBA checks whether both execution paths return the same pixels.',
+      },
+      calcium: {
+        label: 'Calcium calc engine',
+        desc: 'Edit a spreadsheet formula. This is an example of sharing one calculation core between browser and server.',
+        abi: 'formulas · incremental recalculation',
+        code: `const engine = await createClient();
+engine.wbSetFormula(idx, enc('=SUM(A1:A5)'));
+engine.wbRecalcDirty();
+const value = engine.wbGet(idx);`,
+        source: 'examples/calcium/src/core.ts',
         sheetTitle: 'Sheet · 8×15',
         fxLabel: 'formula',
         gridLabel: 'calcium sheet',
@@ -162,23 +208,21 @@ eng.benchRecalc(1)`,
         parityOk: 'checksums match',
         parityBad: 'checksum mismatch',
         faster: 'faster',
-        raceNote: 'Numbers vary by browser.',
+        raceNote: 'Incremental timings include a full checksum scan. Numbers vary by browser.',
+      },
+      signal: {
+        label: 'Numerical integration',
+        desc: 'Both paths use adaptive Simpson integration to find the area under a signal. Only intervals with a high error are subdivided. Timings alternate between [0, 1] and [0, 0.875].',
+        mismatch: 'The WASM and JS results differ. No speed comparison was made.',
       },
       pipeline: {
-        label: 'pipeline',
-        desc: 'Three-pass pipeline that allocates a fresh Float64Array each pass.',
-        abi: '(bytes) → f64 · 3 buffers',
-        code: `const xs = new Float64Array(n)  // normalize
-const dx = new Float64Array(n)  // diff
-const sm = new Float64Array(n)  // smooth`,
+        label: 'Buffer pipeline',
+        desc: 'Both WASM and JS allocate a fresh buffer on each of three passes. The winner can vary by environment; this is not a comparison with a buffer-reusing implementation.',
         size: 'size (64–2048 KB)',
       },
       fib: {
-        label: 'fib',
-        desc: 'Loops match the JIT; recursion keeps call-frame cost, where wasm leads.',
-        abi: '(f64) → f64 · fib vs fibTree',
-        code: `export function fib(n: number): number
-export function fibTree(n: number): number`,
+        label: 'Recursive calls',
+        desc: 'Compare identical algorithms. Recursion is the call-heavy example; the loop is a faster algorithm for the problem itself.',
         modeLabel: 'impl',
         modeLabels: { iter: 'loop', tree: 'tree' },
         n: 'n (10–78)',
@@ -195,6 +239,7 @@ export function fibTree(n: number): number`,
     eyebrow: 'Hosts',
     title: 'Runs wherever your app runs',
     sub: 'Bundler plugins or export conditions wire the compiled client.',
+    routerLink: 'See build targets and call sites',
     filters: [
       { id: 'all' as const, label: 'All (11)' },
       { id: 'dropin' as const, label: 'Bundler drop-in (6)' },
@@ -218,29 +263,21 @@ export function fibTree(n: number): number`,
   },
   bench: {
     eyebrow: 'Performance',
-    title: 'The numbers',
-    sub: 'Measured in examples/bench-core (M1 Max / linux-x64).',
-    tiles: [
-      { value: '~24.5 ns', label: 'Node addon · per call', tag: 'native' },
-      { value: '~47 ns', label: 'Bun · per call', tag: 'native' },
-      { value: '48 ns', label: 'browser WASM · per call', tag: 'wasm' },
-      { value: '1.1 s → 166 ms', label: 'cold → warm build (6.4×)', tag: 'cache' },
-    ],
-    boundaryTitle: 'Call cost',
-    boundaryColumns: { op: 'Operation', cost: 'Cost (linux-x64)', note: 'Note' },
-    boundaryRows: [
-      { op: 'number calls', cost: '5–20 ns', note: 'direct binding / typed addon' },
-      { op: 'string round-trip', cost: '~0.66–1.0 µs', note: 'copy + UTF-8' },
-      { op: 'string batch', cost: '−31%', note: 'batch() packs N into one call' },
-      { op: 'many small strings', cost: '≈ 2× slower', note: 'batch or keep in TS' },
-    ],
-    calloutTitle: 'In short',
-    calloutBody:
-      'V8 and SpiderMonkey both compile plain loops to near-native speed, and speculative integer math removes even conversion costs — WASM leads clearly on call-heavy recursion and allocation-heavy pipelines.',
+    title: 'Where WASM runs faster',
+    sub: 'Same algorithms and inputs. These wins were measured on M1 Max · Chrome 158. Run the live comparisons for results in your own browser.',
+    signal: { title: 'Adaptive numerical integration' },
+    recursion: { title: 'Call-heavy recursion', scope: 'Measured by alternating recursive fib(30) and fib(29), not against the more efficient iterative algorithm.' },
+    liveNote: 'Pick a workload and run it to compare WASM and JS timings in this browser.',
+    workloadLabel: 'Benchmark workload',
+    caveatTitle: 'Workload and runtime matter',
+    caveat: 'The buffer pipeline favored WASM in earlier Linux runs and JS in this Chrome run. These results do not imply faster image generation or small calls.',
+    browserEvidence: 'Earlier browser results and methods',
+    method: 'Current timings and how to reproduce them',
+    tryLive: 'Run benchmarks in this browser',
   },
   footer: {
     tagline: 'One TypeScript core, every runtime.',
-    links: { github: 'GitHub', npm: 'npm', docs: 'Docs', benchmarks: 'Benchmarks' },
+    links: { github: 'GitHub', unikit: 'UniKit products', docs: 'Docs', benchmarks: 'Benchmarks' },
     license: 'MIT License',
   },
   common: {

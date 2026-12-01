@@ -15,12 +15,11 @@ const MODES: FibMode[] = ['iter', 'tree'];
 
 export function FibPanel() {
   const { t } = useI18n();
-  const [mode, setMode] = useState<FibMode>('iter');
-  const [n, setN] = useState('40');
+  const [mode, setMode] = useState<FibMode>('tree');
+  const [n, setN] = useState('30');
   const [result, setResult] = useState<Result | null>(null);
 
-  // Stale numbers from the other implementation would lie — reset on switch.
-  // Tapping the already-active mode is a no-op (mirrors setFilter in ImagePanel).
+  // Clear the previous result when switching implementations.
   const switchMode = useCallback(
     (next: FibMode) => {
       if (next === mode) return;
