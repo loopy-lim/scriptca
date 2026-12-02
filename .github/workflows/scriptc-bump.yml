@@ -31,7 +31,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  issues: write # 라벨 생성·이슈 검색(Closes #N)
+  issues: write # 라벨 생성·레거시 이슈 검색·머지 뒤 닫기
   actions: write # CI dispatch
 
 concurrency:
@@ -49,6 +49,7 @@ jobs:
       branch: ${{ steps.detect.outputs.branch }}
       pr_number: ${{ steps.pr.outputs.number }}
       pr_url: ${{ steps.pr.outputs.url }}
+      issue: ${{ steps.pr.outputs.issue }}
       verify: ${{ steps.verify.outcome }}
     steps:
       - uses: actions/checkout@v4
@@ -178,12 +179,14 @@ jobs:
             fi
             echo
             echo "성능 비교는 \`scriptc perf\` 잡이 이전/이후 버전을 같은 러너에서 교차 측정해 코멘트로 붙인다."
-            [ -n "$ISSUE" ] && echo && echo "Closes #$ISSUE"
+            # github.token 이 만든 PR 의 closing keyword 는 이슈를 닫지 않는다 — gate 잡이 머지 뒤 직접 닫는다.
+            [ -n "$ISSUE" ] && echo && echo "Ref #$ISSUE"
           } > /tmp/pr-body.md
           if [ "$VERIFY" = success ]; then LABELS="scriptc-update"; else LABELS="scriptc-update,needs-attention"; fi
           URL=$(gh pr create --base main --head "$BRANCH" --title "chore(deps): scriptc $LATEST lockstep" --label "$LABELS" --body-file /tmp/pr-body.md)
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "number=${URL##*/}" >> "$GITHUB_OUTPUT"
+          echo "issue=${ISSUE:-}" >> "$GITHUB_OUTPUT"
           echo "$URL"
 
   gate:
@@ -220,6 +223,7 @@ jobs:
           NUMBER: ${{ needs.bump.outputs.pr_number }}
           CI_ID: ${{ steps.ci.outputs.id }}
           CI_OK: ${{ steps.ci.outcome }}
+          ISSUE: ${{ needs.bump.outputs.issue }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
@@ -228,6 +232,9 @@ jobs:
             gh pr merge "$NUMBER" --squash --delete-branch
             MERGE_SHA=$(gh pr view "$NUMBER" --json mergeCommit -q .mergeCommit.oid)
             echo "merged: $MERGE_SHA"
+            if [ -n "$ISSUE" ]; then
+              gh issue close "$ISSUE" --comment "scriptc ${{ needs.bump.outputs.latest }} 은 PR #$NUMBER 으로 머지됐다($MERGE_SHA)."
+            fi
             # 토큰 머지는 main 의 push 를 트리거하지 못할 수 있다 — 머지 커밋에 run 이 없으면 dispatch.
             sleep 30
             for wf in ci.yml site.yml; do
