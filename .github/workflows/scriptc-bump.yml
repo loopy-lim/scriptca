@@ -31,7 +31,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: write
+  issues: write # 라벨 생성·이슈 검색(Closes #N)
+  actions: write # CI dispatch
 
 concurrency:
   group: scriptc-bump
@@ -230,7 +231,7 @@ jobs:
             # 토큰 머지는 main 의 push 를 트리거하지 못할 수 있다 — 머지 커밋에 run 이 없으면 dispatch.
             sleep 30
             for wf in ci.yml site.yml; do
-              N=$(gh run list --workflow "$wf" --branch main --commit "$MERGE_SHA" --limit 1 --json databaseId -q 'length')
+              N=$(gh run list --workflow "$wf" --branch main --limit 10 --json headSha -q "[.[] | select(.headSha == \"$MERGE_SHA\")] | length")
               if [ "$N" = "0" ]; then gh workflow run "$wf" --ref main; echo "dispatched $wf on main"; fi
             done
             gh pr comment "$NUMBER" --body "CI [run]($CI_URL) 녹색 — squash 머지 ($MERGE_SHA)."
