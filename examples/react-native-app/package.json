@@ -26,7 +26,7 @@
     "@react-native-community/cli": "^21.0.0",
     "@react-native/community-cli-plugin": "^0.88.1",
     "@react-native/metro-config": "^0.88.1",
-    "@scriptc/runtime-android-arm64": "0.4.16",
+    "@scriptc/runtime-android-arm64": "0.4.17",
     "metro": "^0.88.0",
     "@unikit-bridge/scriptca": "workspace:*"
   }

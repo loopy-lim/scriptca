@@ -15,13 +15,13 @@
     "@unikit-bridge/scriptca": "workspace:*"
   },
   "devDependencies": {
-    "@scriptc/runtime-wasm32-wasi": "^0.4.16",
+    "@scriptc/runtime-wasm32-wasi": "^0.4.17",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "scriptc": "^0.4.16",
+    "scriptc": "^0.4.17",
     "@unikit-bridge/scriptca": "workspace:*"
   }
 }
