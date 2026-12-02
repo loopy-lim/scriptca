@@ -1,0 +1,250 @@
+# scriptc 업스트림 릴리스를 감지해 bump PR 을 만들고, CI 녹색이면 squash 머지까지 자동으로 한다.
+#
+# 흐름 (6시간마다, 또는 수동):
+#   bump  — npm latest ≠ 루트 핀이면 scripts/scriptc-bump.ts 로 핀 전체(루트·site·examples·source 플로어)와
+#           bun.lock 을 갱신, ubuntu 에서 build·test·e2e 로 검증한 뒤 chore/scriptc-<v> 브랜치로 PR
+#           (label scriptc-update). 같은 브랜치가 이미 있으면(열린 PR·거부) 건너뛴다 — force 입력으로 재생성.
+#   gate  — github.token 으로 연 PR 은 on: pull_request 를 트리거하지 못한다(GitHub 의 재귀 방지).
+#           그래서 CI 를 브랜치에 직접 dispatch 하고 기다렸다가, 검증·CI 모두 녹색이면 squash 머지.
+#           토큰 머지는 main 의 push 도 트리거하지 못할 수 있어 머지 커밋에 run 이 없으면 ci·site 을 dispatch.
+#   perf  — scriptc-perf.yml (workflow_call): 이전/이후 버전을 같은 러너에서 교차 측정해 PR 에 코멘트. gate 와 병렬·비차단.
+#
+# 도구 스크립트는 실행 ref(github.ref)의 것을 쓰고 bump 대상은 항상 main —
+# 이 워크플로우를 feature 브랜치에서 dispatch 해도 main 기준 PR 이 만들어져 자동화를 미리 검증할 수 있다.
+name: scriptc bump
+
+on:
+  schedule:
+    - cron: "0 */6 * * *" # 6시간마다 — GitHub cron 은 수십 분 늦게 돈다
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "npm latest 대신 이 버전으로 (테스트용, 비워두면 자동 감지)"
+        required: false
+        default: ""
+      force:
+        description: "같은 브랜치가 이미 있어도 지우고 다시 만든다"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: scriptc-bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      status: ${{ steps.detect.outputs.status }}
+      current: ${{ steps.detect.outputs.current }}
+      latest: ${{ steps.detect.outputs.latest }}
+      branch: ${{ steps.detect.outputs.branch }}
+      pr_number: ${{ steps.pr.outputs.number }}
+      pr_url: ${{ steps.pr.outputs.url }}
+      verify: ${{ steps.verify.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: repo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          path: tools
+          sparse-checkout: scripts
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install clang (Linux)
+        run: sudo apt-get update && sudo apt-get install -y clang g++
+      - name: Install zig 0.13 (WASM toolchain)
+        run: |
+          curl -fsSL https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz | tar -xJ
+          echo "$GITHUB_WORKSPACE/zig-linux-x86_64-0.13.0" >> "$GITHUB_PATH"
+
+      - name: 감지 — npm latest vs 루트 핀
+        id: detect
+        working-directory: repo
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          FORCE: ${{ inputs.force }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          CURRENT=$(node -p "require('./package.json').devDependencies.scriptc.replace(/^[\^~]/,'')")
+          if [ -n "$INPUT_VERSION" ]; then LATEST="$INPUT_VERSION"; else LATEST=$(npm view scriptc version); fi
+          BRANCH="chore/scriptc-$LATEST"
+          {
+            echo "current=$CURRENT"
+            echo "latest=$LATEST"
+            echo "branch=$BRANCH"
+          } >> "$GITHUB_OUTPUT"
+          echo "current=$CURRENT latest=$LATEST branch=$BRANCH"
+          if [ "$CURRENT" = "$LATEST" ]; then
+            echo "status=skipped" >> "$GITHUB_OUTPUT"
+            echo "이미 $LATEST — nothing to do"
+            exit 0
+          fi
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            if [ "$FORCE" != "true" ]; then
+              EXISTING=$(gh pr list --head "$BRANCH" --state all --json url,state -q '.[0] | "\(.state) \(.url)"' || true)
+              echo "status=skipped" >> "$GITHUB_OUTPUT"
+              echo "브랜치 $BRANCH 이 이미 있다 — ${EXISTING:-PR 없음}. 닫힌 PR 이면 거부로 보고 건너뛴다(다시 하려면 force)."
+              exit 0
+            fi
+            git push origin --delete "$BRANCH" || true
+          fi
+          echo "status=opened" >> "$GITHUB_OUTPUT"
+
+      - name: bump — 핀 전체 + bun.lock
+        working-directory: repo
+        env:
+          LATEST: ${{ steps.detect.outputs.latest }}
+        run: |
+          set -euo pipefail
+          bun install --frozen-lockfile
+          bun ../tools/scripts/scriptc-bump.ts "$LATEST" > /tmp/bump-summary.md
+          cat /tmp/bump-summary.md
+
+      - name: 검증 — build · test · e2e (bun/node)
+        id: verify
+        working-directory: repo
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          bun run build
+          bun run test
+          bun run test:e2e:bun
+          bun run test:e2e:node
+
+      - name: 커밋 · 푸시
+        working-directory: repo
+        env:
+          BRANCH: ${{ steps.detect.outputs.branch }}
+          LATEST: ${{ steps.detect.outputs.latest }}
+          CURRENT: ${{ steps.detect.outputs.current }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add -u
+          UNEXPECTED=$(git diff --cached --name-only | grep -vE '^(bun\.lock|package\.json|site/package\.json|examples/[^/]+/package\.json|packages/[^/]+/package\.json|packages/core/src/toolchain\.ts|packages/cli/src/commands/init\.ts)$' || true)
+          [ -z "$UNEXPECTED" ] || { echo "예상 밖 파일이 스테이징됐다:"; echo "$UNEXPECTED"; git diff --cached --stat; exit 1; }
+          [ -n "$(git diff --cached --name-only)" ] || { echo "스테이징된 변경이 없다"; exit 1; }
+          git diff --cached --stat
+          git commit -q -m "chore(deps): scriptc $LATEST lockstep" \
+            -m "scriptc $CURRENT → $LATEST. 루트·site·examples(@scriptc/runtime-* 팩 포함)·resolveScriptc 자동설치 플로어·init 스캐폴드 핀과 bun.lock 을 한 버전으로 묶는다."
+          git push -u origin "$BRANCH"
+
+      - name: PR
+        id: pr
+        working-directory: repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ steps.detect.outputs.branch }}
+          LATEST: ${{ steps.detect.outputs.latest }}
+          CURRENT: ${{ steps.detect.outputs.current }}
+          VERIFY: ${{ steps.verify.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          gh label create scriptc-update --color 0E8A16 --description "scriptc upstream update" 2>/dev/null || true
+          gh label create needs-attention --color D93F0B --description "automation needs a human" 2>/dev/null || true
+          ISSUE=$(gh issue list --label scriptc-update --state open --search "scriptc $LATEST" --json number -q '.[0].number' || true)
+          {
+            echo "scriptc **$LATEST** 릴리스 추적 — \`$CURRENT\` → \`$LATEST\`."
+            echo
+            echo "- 릴리즈 노트: https://github.com/vercel-labs/scriptc/releases/tag/v$LATEST"
+            echo "- 생성: \`scriptc bump\` 워크플로우 ([run]($RUN_URL))"
+            echo
+            cat /tmp/bump-summary.md
+            echo
+            if [ "$VERIFY" = success ]; then
+              echo "## 검증 (ubuntu-latest)"
+              echo "\`bun run build\` · \`bun run test\` · e2e bun/node — **통과**. gate 잡이 CI 를 브랜치에 dispatch 하고 녹색이면 squash 머지한다."
+            else
+              echo "## ⚠️ 검증 실패 (ubuntu-latest)"
+              echo "build·test·e2e 중 하나가 실패했다 — 머지하지 않는다. [run 로그]($RUN_URL) 를 보고 직접 고치거나 PR 을 닫는다."
+            fi
+            echo
+            echo "성능 비교는 \`scriptc perf\` 잡이 이전/이후 버전을 같은 러너에서 교차 측정해 코멘트로 붙인다."
+            [ -n "$ISSUE" ] && echo && echo "Closes #$ISSUE"
+          } > /tmp/pr-body.md
+          if [ "$VERIFY" = success ]; then LABELS="scriptc-update"; else LABELS="scriptc-update,needs-attention"; fi
+          URL=$(gh pr create --base main --head "$BRANCH" --title "chore(deps): scriptc $LATEST lockstep" --label "$LABELS" --body-file /tmp/pr-body.md)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "number=${URL##*/}" >> "$GITHUB_OUTPUT"
+          echo "$URL"
+
+  gate:
+    needs: bump
+    if: needs.bump.outputs.status == 'opened' && needs.bump.outputs.verify == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: CI 를 브랜치에 dispatch 하고 기다린다
+        id: ci
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ needs.bump.outputs.branch }}
+        run: |
+          set -euo pipefail
+          gh workflow run ci.yml --ref "$BRANCH"
+          ID=""
+          for _ in $(seq 1 36); do
+            ID=$(gh run list --workflow ci.yml --branch "$BRANCH" --event workflow_dispatch --limit 1 --json databaseId -q '.[0].databaseId')
+            [ -n "$ID" ] && break
+            sleep 5
+          done
+          [ -n "$ID" ] || { echo "dispatch 한 CI run 을 3분 안에 못 찾았다"; exit 1; }
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "CI run: $ID"
+          gh run watch "$ID" --exit-status
+
+      - name: 머지 또는 needs-attention
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ needs.bump.outputs.pr_number }}
+          CI_ID: ${{ steps.ci.outputs.id }}
+          CI_OK: ${{ steps.ci.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          CI_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/$CI_ID"
+          if [ "$CI_OK" = success ]; then
+            gh pr merge "$NUMBER" --squash --delete-branch
+            MERGE_SHA=$(gh pr view "$NUMBER" --json mergeCommit -q .mergeCommit.oid)
+            echo "merged: $MERGE_SHA"
+            # 토큰 머지는 main 의 push 를 트리거하지 못할 수 있다 — 머지 커밋에 run 이 없으면 dispatch.
+            sleep 30
+            for wf in ci.yml site.yml; do
+              N=$(gh run list --workflow "$wf" --branch main --commit "$MERGE_SHA" --limit 1 --json databaseId -q 'length')
+              if [ "$N" = "0" ]; then gh workflow run "$wf" --ref main; echo "dispatched $wf on main"; fi
+            done
+            gh pr comment "$NUMBER" --body "CI [run]($CI_URL) 녹색 — squash 머지 ($MERGE_SHA)."
+          else
+            gh pr edit "$NUMBER" --add-label needs-attention
+            gh pr comment "$NUMBER" --body "CI 가 녹색이 아니다([run]($CI_URL)) — 머지하지 않았다. 로그를 보고 직접 머지하거나 닫는다. 재시도는 \`scriptc bump\` 을 force 로 dispatch."
+            exit 1
+          fi
+
+  perf:
+    needs: bump
+    if: needs.bump.outputs.status == 'opened'
+    uses: ./.github/workflows/scriptc-perf.yml
+    with:
+      base: ${{ needs.bump.outputs.current }}
+      version: ${{ needs.bump.outputs.latest }}
+      pr_number: ${{ needs.bump.outputs.pr_number }}
