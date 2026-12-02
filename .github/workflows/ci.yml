@@ -2,6 +2,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch: # scriptc-bump.yml 의 gate 잡이 브랜치에 직접 dispatch 한다 (github.token 이 연 PR 은 pull_request 를 트리거하지 못한다)
 jobs:
   test:
     strategy:
@@ -30,6 +31,8 @@ jobs:
             echo "$PWD/zig-linux-x86_64-0.13.0" >> $GITHUB_PATH
           fi
       - run: bun install
+      # scriptc 핀 드리프트 가드 — 루트·site·examples·source 플로어가 한 버전인지 (어긋나면 실패)
+      - run: bun scripts/scriptc-bump.ts --check
       - run: bun run build
       # bin links are only created when dist/index.js exists — re-link after build
       - run: bun install

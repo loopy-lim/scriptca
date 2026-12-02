@@ -1,0 +1,99 @@
+# scriptc 두 버전의 성능을 같은 러너에서 교차 측정한다(A B · B A, 버전별 중앙값).
+# scriptc-bump.yml 이 bump PR 에 붙여 호출하고, 단독 dispatch 도 된다(base 를 비워두면 main 의 현재 핀).
+#
+# 게이트가 아니다 — 기록용. 회귀 게이트는 ci.yml 의 bench-gate(×2.5).
+# 항목·방식은 scripts/scriptc-perf.ts 머리말 참조.
+name: scriptc perf
+
+on:
+  workflow_call:
+    inputs:
+      base:
+        type: string
+        required: true
+        description: "이전 버전"
+      version:
+        type: string
+        required: true
+        description: "새 버전"
+      pr_number:
+        type: string
+        required: false
+        default: ""
+        description: "결과를 코멘트로 붙일 PR (같은 마커의 기존 코멘트가 있으면 교체)"
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "이전 버전 (비워두면 main 의 현재 핀)"
+        required: false
+        default: ""
+      version:
+        description: "새 버전 (예: 0.4.18)"
+        required: true
+      pr_number:
+        description: "결과를 코멘트로 붙일 PR (선택)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install clang, g++, GNU time (Linux)
+        run: sudo apt-get update && sudo apt-get install -y clang g++ time
+      - name: Install zig 0.13 (WASM toolchain)
+        run: |
+          curl -fsSL https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz | tar -xJ
+          echo "$GITHUB_WORKSPACE/zig-linux-x86_64-0.13.0" >> "$GITHUB_PATH"
+      - run: bun install --frozen-lockfile
+
+      - name: 기준 버전
+        id: base
+        env:
+          INPUT_BASE: ${{ inputs.base }}
+        run: |
+          BASE="$INPUT_BASE"
+          [ -n "$BASE" ] || BASE=$(node -p "require('./package.json').devDependencies.scriptc.replace(/^[\^~]/,'')")
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          echo "base=$BASE → ${{ inputs.version }}"
+
+      - name: compare — ${{ steps.base.outputs.base }} → ${{ inputs.version }}
+        run: bun scripts/scriptc-perf.ts compare --base "${{ steps.base.outputs.base }}" --version "${{ inputs.version }}" --out-dir "$RUNNER_TEMP/perf"
+
+      - name: Step summary
+        run: cat "$RUNNER_TEMP/perf/perf.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scriptc-perf-${{ inputs.version }}
+          path: ${{ runner.temp }}/perf/
+          retention-days: 30
+
+      - name: PR 코멘트 (있으면 교체)
+        if: inputs.pr_number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ inputs.pr_number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          { head -1 "$RUNNER_TEMP/perf/perf.md"; echo; echo "_측정: [run]($RUN_URL) · 아티팩트 \`scriptc-perf-${{ inputs.version }}\`_"; tail -n +2 "$RUNNER_TEMP/perf/perf.md"; } > "$RUNNER_TEMP/perf/comment.md"
+          EXISTING=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate -q '.[] | select(.body | startswith("<!-- scriptc-perf ")) | .id' | head -1)
+          if [ -n "$EXISTING" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$EXISTING" -F body=@"$RUNNER_TEMP/perf/comment.md" >/dev/null
+            echo "comment $EXISTING 교체"
+          else
+            gh pr comment "$PR" --body-file "$RUNNER_TEMP/perf/comment.md"
+          fi
