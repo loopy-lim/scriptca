@@ -5,10 +5,10 @@
     "": {
       "name": "scriptcable",
       "devDependencies": {
-        "@scriptc/runtime-wasm32-wasi": "^0.4.17",
+        "@scriptc/runtime-wasm32-wasi": "^0.5.0",
         "@types/bun": "^1.4.5",
         "enhanced-resolve": "^5.27.0",
-        "scriptc": "^0.4.17",
+        "scriptc": "^0.5.0",
         "typescript": "^6.0.3",
       },
     },
@@ -31,9 +31,9 @@
         "koffi": "^3.3.8",
       },
       "devDependencies": {
-        "@scriptc/runtime-wasm32-wasi": "^0.4.17",
+        "@scriptc/runtime-wasm32-wasi": "^0.5.0",
         "@unikit-bridge/scriptca": "workspace:*",
-        "scriptc": "^0.4.17",
+        "scriptc": "^0.5.0",
       },
     },
     "examples/bun-app": {
@@ -47,29 +47,29 @@
       "name": "@scriptca/example-calcium",
       "version": "0.1.0",
       "devDependencies": {
-        "@scriptc/runtime-wasm32-wasi": "^0.4.17",
+        "@scriptc/runtime-wasm32-wasi": "^0.5.0",
         "@unikit-bridge/scriptca": "workspace:*",
         "expr-eval": "^2.0.2",
         "hyperformula": "^3.5.0",
-        "scriptc": "^0.4.17",
+        "scriptc": "^0.5.0",
       },
     },
     "examples/calculator-core": {
       "name": "@scriptca/example-calculator-core",
       "version": "0.1.0",
       "devDependencies": {
-        "@scriptc/runtime-wasm32-wasi": "^0.4.17",
+        "@scriptc/runtime-wasm32-wasi": "^0.5.0",
         "@unikit-bridge/scriptca": "workspace:*",
-        "scriptc": "^0.4.17",
+        "scriptc": "^0.5.0",
       },
     },
     "examples/deno-app": {
       "name": "@scriptca/example-deno-app",
       "version": "0.1.0",
       "devDependencies": {
-        "@scriptc/runtime-wasm32-wasi": "^0.4.17",
+        "@scriptc/runtime-wasm32-wasi": "^0.5.0",
         "@unikit-bridge/scriptca": "workspace:*",
-        "scriptc": "^0.4.17",
+        "scriptc": "^0.5.0",
       },
     },
     "examples/dx-app": {
@@ -77,7 +77,7 @@
       "version": "0.1.0",
       "devDependencies": {
         "@unikit-bridge/scriptca": "workspace:*",
-        "scriptc": "^0.4.17",
+        "scriptc": "^0.5.0",
       },
     },
     "examples/electron-app": {
@@ -111,14 +111,14 @@
         "@unikit-bridge/scriptca": "workspace:*",
       },
       "devDependencies": {
-        "@scriptc/runtime-wasm32-wasi": "^0.4.17",
+        "@scriptc/runtime-wasm32-wasi": "^0.5.0",
         "@types/node": "^26.6.5",
         "@types/react": "^19.3.0",
         "@unikit-bridge/scriptca": "workspace:*",
         "next": "^16.4.6",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
-        "scriptc": "^0.4.17",
+        "scriptc": "^0.5.0",
       },
     },
     "examples/node-app": {
@@ -156,7 +156,7 @@
         "@react-native-community/cli": "^21.0.0",
         "@react-native/community-cli-plugin": "^0.88.1",
         "@react-native/metro-config": "^0.88.1",
-        "@scriptc/runtime-android-arm64": "0.4.17",
+        "@scriptc/runtime-android-arm64": "0.5.0",
         "@unikit-bridge/scriptca": "workspace:*",
         "metro": "^0.88.0",
       },
@@ -220,9 +220,9 @@
         "@unikit-bridge/scriptca": "workspace:*",
       },
       "devDependencies": {
-        "@scriptc/runtime-wasm32-wasi": "^0.4.17",
+        "@scriptc/runtime-wasm32-wasi": "^0.5.0",
         "@unikit-bridge/scriptca": "workspace:*",
-        "scriptc": "^0.4.17",
+        "scriptc": "^0.5.0",
         "vite": "^8.0.0",
       },
     },
@@ -230,9 +230,9 @@
       "name": "@scriptca/example-workers-app",
       "version": "0.1.0",
       "devDependencies": {
-        "@scriptc/runtime-wasm32-wasi": "^0.4.17",
+        "@scriptc/runtime-wasm32-wasi": "^0.5.0",
         "@unikit-bridge/scriptca": "workspace:*",
-        "scriptc": "^0.4.17",
+        "scriptc": "^0.5.0",
         "wrangler": "^4.166.0",
       },
     },
@@ -408,12 +408,12 @@
       "devDependencies": {
         "@fontsource/geist-mono": "^5.3.0",
         "@fontsource/geist-sans": "^5.3.0",
-        "@scriptc/runtime-wasm32-wasi": "^0.4.17",
+        "@scriptc/runtime-wasm32-wasi": "^0.5.0",
         "@tailwindcss/vite": "^4.3.5",
         "@types/react": "~19.3.0",
         "@types/react-dom": "~19.3.0",
         "@vitejs/plugin-react": "^6.0.0",
-        "scriptc": "^0.4.17",
+        "scriptc": "^0.5.0",
         "tailwindcss": "^4.3.5",
         "typescript": "^6.0.3",
         "vite": "^8.3.8",
@@ -1280,51 +1280,51 @@
 
     "@rspack/lite-tapable": ["@rspack/lite-tapable@1.3.0", "", {}, "sha512-YQLaGRltBp5wzh9ee7PMmh1pErbx0E3zDlfO4K3iQpsEcJcBcgj3+9gq6/wqB/zbXbluoWoRCvL+odkft/Qt3A=="],
 
-    "@scriptc/cli-darwin-arm64": ["@scriptc/cli-darwin-arm64@0.4.17", "", { "dependencies": { "@scriptc/llvm-darwin-arm64": "0.4.17", "@scriptc/runtime-darwin-arm64": "0.4.17" }, "os": "darwin", "cpu": "arm64" }, "sha512-axPmcti/ZMhVmrDr9G5R5VOg/CNulOjuDJk+RXEWOvwyNvA5smzxaI21YWwkt1a3nskGWh3rZ9J+GRDGPH5h4g=="],
+    "@scriptc/cli-darwin-arm64": ["@scriptc/cli-darwin-arm64@0.5.0", "", { "dependencies": { "@scriptc/llvm-darwin-arm64": "0.5.0", "@scriptc/runtime-darwin-arm64": "0.5.0" }, "os": "darwin", "cpu": "arm64" }, "sha512-Z3cFuQjTfNkSNiKyoO4P34KnkG+EAJhM7+i0rO/0RbKh5Spm9w5mnSNgvoS8AznSAWI8R1fsdNsnhsxhhhw5yw=="],
 
-    "@scriptc/cli-darwin-x64": ["@scriptc/cli-darwin-x64@0.4.17", "", { "dependencies": { "@scriptc/llvm-darwin-x64": "0.4.17", "@scriptc/runtime-darwin-x64": "0.4.17" }, "os": "darwin", "cpu": "x64" }, "sha512-3qW9kqk6EablsSuKTAqHjiGC9ZMMYlHGn2LUrlMxf7kI+zoQbVe0TCLrhVKXIX+uyr4VaoR7kL0qjLGLAzFq5g=="],
+    "@scriptc/cli-darwin-x64": ["@scriptc/cli-darwin-x64@0.5.0", "", { "dependencies": { "@scriptc/llvm-darwin-x64": "0.5.0", "@scriptc/runtime-darwin-x64": "0.5.0" }, "os": "darwin", "cpu": "x64" }, "sha512-WlW4b9P60AY57rSnfeu0bgZVv/HZxsoA4mgLjO96PsqVxvN13IrCphmH+IgeXbpXGQMcrMrSpDilgvtsFNitEw=="],
 
-    "@scriptc/cli-linux-arm64-gnu": ["@scriptc/cli-linux-arm64-gnu@0.4.17", "", { "dependencies": { "@scriptc/llvm-linux-arm64-gnu": "0.4.17", "@scriptc/runtime-linux-arm64-gnu": "0.4.17" }, "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-IQ0g6m3qFvOPuuZ5pTrT1MXddhBUiX7dRKNVdOatOFht6T2GLSE13anrgfOmubfkQJV+bg16AMLpoeFLj84wrQ=="],
+    "@scriptc/cli-linux-arm64-gnu": ["@scriptc/cli-linux-arm64-gnu@0.5.0", "", { "dependencies": { "@scriptc/llvm-linux-arm64-gnu": "0.5.0", "@scriptc/runtime-linux-arm64-gnu": "0.5.0" }, "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-ocQoBkCTroFZ5sR0cxnFPKAa03KcxUjswILTxLViwP8AiL19eREColjLW7Qh2nZ48QW0ShafRAsycp1uZhxbAg=="],
 
-    "@scriptc/cli-linux-arm64-musl": ["@scriptc/cli-linux-arm64-musl@0.4.17", "", { "dependencies": { "@scriptc/llvm-linux-arm64-musl": "0.4.17", "@scriptc/runtime-linux-arm64-musl": "0.4.17" }, "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-QjJci2TvXCu1jouO3c3f2sb8wO5FDbxMGnmKfwn5Mgp5Iu5T7nJKGHLNCGCB3lJkaKfqSJpW2th23B+P+Q7Jpw=="],
+    "@scriptc/cli-linux-arm64-musl": ["@scriptc/cli-linux-arm64-musl@0.5.0", "", { "dependencies": { "@scriptc/llvm-linux-arm64-musl": "0.5.0", "@scriptc/runtime-linux-arm64-musl": "0.5.0" }, "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-O2pgWDmL9zGxwWx9c3A8kU7eQYPekJSP6JQ13fB7UtVVZNelLR9W7/62VAdKsRyS6QiYrIohkjj/Wj92Vreqjg=="],
 
-    "@scriptc/cli-linux-x64-gnu": ["@scriptc/cli-linux-x64-gnu@0.4.17", "", { "dependencies": { "@scriptc/llvm-linux-x64-gnu": "0.4.17", "@scriptc/runtime-linux-x64-gnu": "0.4.17" }, "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-ABY3WpwYfRZCdAoXMwxnjMWgP78YJT4E6E+cuJr2zqnUv90pTPHeEuRZvvTm0uhvAxt+axngw4VDOr05/kgigg=="],
+    "@scriptc/cli-linux-x64-gnu": ["@scriptc/cli-linux-x64-gnu@0.5.0", "", { "dependencies": { "@scriptc/llvm-linux-x64-gnu": "0.5.0", "@scriptc/runtime-linux-x64-gnu": "0.5.0" }, "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-X24LwlaehRXqHHzRf6RIdR3S1dyBHFG4xd8gd0b9NSdo2GAAqjERoo5fmtzOuZyneoTxoHFjaQ1XBdVaRaV4Yg=="],
 
-    "@scriptc/cli-linux-x64-musl": ["@scriptc/cli-linux-x64-musl@0.4.17", "", { "dependencies": { "@scriptc/llvm-linux-x64-musl": "0.4.17", "@scriptc/runtime-linux-x64-musl": "0.4.17" }, "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-aNFHvEQrdIpk/POv0HK09WeT63lV0cmq1KTpj6XlJMEODbtewEUEJByTQerZRMWVyKNSFt+9IFN9FnrX6c6vfw=="],
+    "@scriptc/cli-linux-x64-musl": ["@scriptc/cli-linux-x64-musl@0.5.0", "", { "dependencies": { "@scriptc/llvm-linux-x64-musl": "0.5.0", "@scriptc/runtime-linux-x64-musl": "0.5.0" }, "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-5X8B9PGSBeZ2mo0z5N7LdF12xAVBr+6LeJ9Dg3zW6K0sKnUrShFCvSvS+4E+6ao8NKtM37UU8v3fPIRYRCmz+w=="],
 
-    "@scriptc/cli-win32-x64-msvc": ["@scriptc/cli-win32-x64-msvc@0.4.17", "", { "dependencies": { "@scriptc/llvm-win32-x64-msvc": "0.4.17", "@scriptc/runtime-win32-x64-msvc": "0.4.17" }, "os": "win32", "cpu": "x64" }, "sha512-mnhWOhVMG8xwCdIDnee/ubGN+XhrsyPYdH9LCsUIIC8G5J5Fy6VZqwpLQAgYUUL02N+WQ49NsBpzPmuVcNDvKQ=="],
+    "@scriptc/cli-win32-x64-msvc": ["@scriptc/cli-win32-x64-msvc@0.5.0", "", { "dependencies": { "@scriptc/llvm-win32-x64-msvc": "0.5.0", "@scriptc/runtime-win32-x64-msvc": "0.5.0" }, "os": "win32", "cpu": "x64" }, "sha512-2vbUqdDHGQEd6Porhy0YA1yeO3pSXJaHJBA8Hzv3ACqxBRxESys6N1F+jGHoYPybirI3SnQvhcMmtqIYWTEKYw=="],
 
-    "@scriptc/llvm-darwin-arm64": ["@scriptc/llvm-darwin-arm64@0.4.17", "", { "os": "darwin", "cpu": "arm64", "bin": { "scriptc-comptime": "bin/scriptc-comptime", "scriptc-llvm-codegen": "bin/scriptc-llvm-codegen" } }, "sha512-BrzXBEZLFNFXr7V+x1LuE+3evusIKU0pPItO08hj/6mGOxVomrYMq1DlGTYSnzhvk+xeQLs4I1+rzG7xQywB5g=="],
+    "@scriptc/llvm-darwin-arm64": ["@scriptc/llvm-darwin-arm64@0.5.0", "", { "os": "darwin", "cpu": "arm64", "bin": { "scriptc-comptime": "bin/scriptc-comptime", "scriptc-llvm-codegen": "bin/scriptc-llvm-codegen" } }, "sha512-3JHZ3xo0JLX3JF/5ibQDQ+kUs5gkXUGOZHijXTw5zNVpfIXsZkI30NOYXNGdv3prinL0eAUUFA4CwBs7Yjd3Kg=="],
 
-    "@scriptc/llvm-darwin-x64": ["@scriptc/llvm-darwin-x64@0.4.17", "", { "os": "darwin", "cpu": "x64", "bin": { "scriptc-comptime": "bin/scriptc-comptime", "scriptc-llvm-codegen": "bin/scriptc-llvm-codegen" } }, "sha512-ZbjUvmfxfZyKfi9p4S5igoE0hZrvfb9vJP19owOZq4K6+npw7ryWvzp4TsmSpfhqdfFZeKuApUTz8ERndIX1Ew=="],
+    "@scriptc/llvm-darwin-x64": ["@scriptc/llvm-darwin-x64@0.5.0", "", { "os": "darwin", "cpu": "x64", "bin": { "scriptc-comptime": "bin/scriptc-comptime", "scriptc-llvm-codegen": "bin/scriptc-llvm-codegen" } }, "sha512-1BD18Tx5cDLgdnYeZCWTBtj4BOzLhXw0WVYa0vJllTlK46N20VK1b3apj3ryOOnGrD/AkV9BB2Ql1yVz41tflg=="],
 
-    "@scriptc/llvm-linux-arm64-gnu": ["@scriptc/llvm-linux-arm64-gnu@0.4.17", "", { "os": "linux", "cpu": "arm64", "bin": { "scriptc-llvm-linux-arm64-gnu": "bin/scriptc-llvm-codegen", "scriptc-comptime-linux-arm64-gnu": "bin/scriptc-comptime" } }, "sha512-kEjlAO5VjycWBGn9IDxgQ4OkwGrjeKDJRMfjUHUMZw8NmM+aWDvMOx+mnbA5DqerfLS8Oyu0rAzyP/w+lYnPmg=="],
+    "@scriptc/llvm-linux-arm64-gnu": ["@scriptc/llvm-linux-arm64-gnu@0.5.0", "", { "os": "linux", "cpu": "arm64", "bin": { "scriptc-llvm-linux-arm64-gnu": "bin/scriptc-llvm-codegen", "scriptc-comptime-linux-arm64-gnu": "bin/scriptc-comptime" } }, "sha512-ZyyGkCUPLZxR0byUN9m5iUlXVAcsppPJspeU5SEnoDXtIySDhnHi3/9n0QKKEXNlDSPMJa+VNMdYCFkXGVp80w=="],
 
-    "@scriptc/llvm-linux-arm64-musl": ["@scriptc/llvm-linux-arm64-musl@0.4.17", "", { "os": "linux", "cpu": "arm64", "bin": { "scriptc-llvm-linux-arm64-musl": "bin/scriptc-llvm-codegen", "scriptc-comptime-linux-arm64-musl": "bin/scriptc-comptime" } }, "sha512-JWoFE4p5vUCpEv64T0cpVmBVV5z6WhnIsfpCEbq4LERsHpHfDVu9oiBeUWxEqQ+r7d4Xir1jcI3aWJ3Pgqh0sw=="],
+    "@scriptc/llvm-linux-arm64-musl": ["@scriptc/llvm-linux-arm64-musl@0.5.0", "", { "os": "linux", "cpu": "arm64", "bin": { "scriptc-llvm-linux-arm64-musl": "bin/scriptc-llvm-codegen", "scriptc-comptime-linux-arm64-musl": "bin/scriptc-comptime" } }, "sha512-0kuyMChiC+FU2Z8qjC/OKXhCGyXIBYS6hTRXJ2nZF8Vs0pg3otRu1QVLNW1p4diLDrMqPrqNouPxVPFzUHehNw=="],
 
-    "@scriptc/llvm-linux-x64-gnu": ["@scriptc/llvm-linux-x64-gnu@0.4.17", "", { "os": "linux", "cpu": "x64", "bin": { "scriptc-llvm-linux-x64-gnu": "bin/scriptc-llvm-codegen", "scriptc-comptime-linux-x64-gnu": "bin/scriptc-comptime" } }, "sha512-oyoeYHEt9uaeSOowngzIwkUCspB0qzNgLYwGTGPRZto9i2mEupl8lirwCQ/KW+7/nf78ek0Nw9QrnQzIqWYGzw=="],
+    "@scriptc/llvm-linux-x64-gnu": ["@scriptc/llvm-linux-x64-gnu@0.5.0", "", { "os": "linux", "cpu": "x64", "bin": { "scriptc-llvm-linux-x64-gnu": "bin/scriptc-llvm-codegen", "scriptc-comptime-linux-x64-gnu": "bin/scriptc-comptime" } }, "sha512-kCPwuHTRxN8fidVLNHdcliOP2dmq3H7Zoc9pER8wr/0pVZU4/Udx3gDe7zE2Vu/obyV+csoeBRuC3XFK5bjY6w=="],
 
-    "@scriptc/llvm-linux-x64-musl": ["@scriptc/llvm-linux-x64-musl@0.4.17", "", { "os": "linux", "cpu": "x64", "bin": { "scriptc-llvm-linux-x64-musl": "bin/scriptc-llvm-codegen", "scriptc-comptime-linux-x64-musl": "bin/scriptc-comptime" } }, "sha512-ZgjkaeWwmef+4IiIeX0OEfknE5/WhPtoGAnETqSftb2zrojjcKqlFOsVCt+B7cnD1k5vlWwf5raFj41+Iq931Q=="],
+    "@scriptc/llvm-linux-x64-musl": ["@scriptc/llvm-linux-x64-musl@0.5.0", "", { "os": "linux", "cpu": "x64", "bin": { "scriptc-llvm-linux-x64-musl": "bin/scriptc-llvm-codegen", "scriptc-comptime-linux-x64-musl": "bin/scriptc-comptime" } }, "sha512-odvzLm7A0fTY6K3MnvkSrhzggcD5IfOmONIJyr2Cz5sl76JbhM+uYTJYgxOGis+phXe3fVn4apxsa+hnj8GSIg=="],
 
-    "@scriptc/llvm-win32-x64-msvc": ["@scriptc/llvm-win32-x64-msvc@0.4.17", "", { "os": "win32", "cpu": "x64" }, "sha512-WXBuSTGhOKZfJ7YgEAjTJpWhZ7xNy9QhE05qPABt9r2TOnh3M68qnt/c461RynyqO74KEw4eMflBxWM5hvl6DQ=="],
+    "@scriptc/llvm-win32-x64-msvc": ["@scriptc/llvm-win32-x64-msvc@0.5.0", "", { "os": "win32", "cpu": "x64" }, "sha512-4mVm6e5Q/uUOXAX85u17szeFb6xu9NhbKrKJ1VgR80eH1RdZWLSchJ3H9rNy5FdbZUgGB/8ddtZdt0T/R/UwSQ=="],
 
-    "@scriptc/runtime-android-arm64": ["@scriptc/runtime-android-arm64@0.4.17", "", {}, "sha512-2L8STrj4epV2NAN99EDNuVzUv51fTXkPVZ/h3CvjhyPPRfeIId335/NX1uWNyxrB5O8dXigX19wUTMpT03xbzg=="],
+    "@scriptc/runtime-android-arm64": ["@scriptc/runtime-android-arm64@0.5.0", "", {}, "sha512-fkgr8xUNaxw1xMVbLOBwPUaIC5368z6rAvOJFFXClqgqjJhgoRvC6D2LldrJjQ4AlDOHb/eUxd6NZPbLiupWpw=="],
 
-    "@scriptc/runtime-darwin-arm64": ["@scriptc/runtime-darwin-arm64@0.4.17", "", {}, "sha512-Fj0jXNUOHmLfCSaH+p2QVI1FwNpvl+d3Msdi8Y0JBt/rfB0msNs+houGX+WNkpNCYfz0mRlX1xy8YhFRORXcIw=="],
+    "@scriptc/runtime-darwin-arm64": ["@scriptc/runtime-darwin-arm64@0.5.0", "", {}, "sha512-eHCSfa6XqaNMerseFt/85gN419QMynqtRoVBxWP6cFmLxw4ETNCX7mwjEpvCbrlIxCBR13zpQRbF5OJmZGIbHQ=="],
 
-    "@scriptc/runtime-darwin-x64": ["@scriptc/runtime-darwin-x64@0.4.17", "", {}, "sha512-eKb751gVpLAiEbxTveR/nZtSx050liAgjj9o0CkytoubKygJ4oW63PT+ay2kZ7VodQUa743Lg4Hb2rzzse+uYw=="],
+    "@scriptc/runtime-darwin-x64": ["@scriptc/runtime-darwin-x64@0.5.0", "", {}, "sha512-kHNU8yQYMJ5G8YjRXxdJ4zZiOu71r6iP+7icOl26DBwJUJ7eCduEdDyTzzTuPg6Vr/XHpUGRIntGHZ/YhJ54zQ=="],
 
-    "@scriptc/runtime-linux-arm64-gnu": ["@scriptc/runtime-linux-arm64-gnu@0.4.17", "", {}, "sha512-m2gN2p9L+QmklWB7NLMvGHBthu4cqDoerui+Sd9tRrSKHFZ07r2ae4yqll4UczSylXn1MRJigzi4HQWAVR5Ijg=="],
+    "@scriptc/runtime-linux-arm64-gnu": ["@scriptc/runtime-linux-arm64-gnu@0.5.0", "", {}, "sha512-6bicxYuMnL0vMBRA3i0XO5Rk0vA0DNL7Se+xJX93B90zFNmfgyg9NW/GB/5E4cAqSDrJ/5+IfVELu/agZRowEw=="],
 
-    "@scriptc/runtime-linux-arm64-musl": ["@scriptc/runtime-linux-arm64-musl@0.4.17", "", {}, "sha512-xw1tzANr9N1qoqFkhB31SzmAaXJ3BTyVL53JiinaSKR28UGvDBmGlemB3un3b0hoJjDGLj31mMxQHS4mRLAxJQ=="],
+    "@scriptc/runtime-linux-arm64-musl": ["@scriptc/runtime-linux-arm64-musl@0.5.0", "", {}, "sha512-LBSY5XKZ+Se4r1gVuiDjhxa/BcnHUigj/IE6q0+ptFV0Qczng1TONkMtMFd+IBP9Xt9rls89crg42Kt75GUytA=="],
 
-    "@scriptc/runtime-linux-x64-gnu": ["@scriptc/runtime-linux-x64-gnu@0.4.17", "", {}, "sha512-VMzmCPSjUEHpQsfMu4+VBOtFT2o4mOreYHMNp/h5Q6Ot6qvEtrpUG8pdyNRBv/ezGeF2Ch5grIdtRUeUFVEqAQ=="],
+    "@scriptc/runtime-linux-x64-gnu": ["@scriptc/runtime-linux-x64-gnu@0.5.0", "", {}, "sha512-6wRanMfskg8NuBNzEko4QjeHFeBnPUGLOTCxsKeIjE7oYVmLFc1yG3afifAVzpK/LzJfEqdzsHibXd0sToV1Ew=="],
 
-    "@scriptc/runtime-linux-x64-musl": ["@scriptc/runtime-linux-x64-musl@0.4.17", "", {}, "sha512-WPAc1AY8GNrh2Brsg1evXm6dHkuIkBGWrOch8TP9sShQuS08kFAWo1+PkGBr80H57gwf1peMG89rTXjm98ty+A=="],
+    "@scriptc/runtime-linux-x64-musl": ["@scriptc/runtime-linux-x64-musl@0.5.0", "", {}, "sha512-3Tuj2PRMcixCSPcP96KI5+NouH0ZJzHyjqvrzYZJKVuhfk1IdUv7H0ATWO0LdUfIkuOVXfKj5EXI77WDgcVX3A=="],
 
-    "@scriptc/runtime-wasm32-wasi": ["@scriptc/runtime-wasm32-wasi@0.4.17", "", {}, "sha512-br9EM3RFfl0aRVpXZJyjz4Zohrck2mCholSY0onVAcFc0viNgBsPatrYQWXX6CzzVE/eXrQR4vsBwh+pvYdyaw=="],
+    "@scriptc/runtime-wasm32-wasi": ["@scriptc/runtime-wasm32-wasi@0.5.0", "", {}, "sha512-OEBwxKu4O0jYdne5aN+RlteU67i4PllCAa5f4Gou4ZGwk8SWnB2Qh4+7DKTZqlfonhCDZuvtpB6ojC/RYUGFEw=="],
 
-    "@scriptc/runtime-win32-x64-msvc": ["@scriptc/runtime-win32-x64-msvc@0.4.17", "", {}, "sha512-EOlzqbkBEu5mQHItlS+zKXZB8fWAorKHNXHhSKiaaW/4+RUBg5byMwtHTgujiuAeHMLqIw7+tH5h0DzKkFAgLw=="],
+    "@scriptc/runtime-win32-x64-msvc": ["@scriptc/runtime-win32-x64-msvc@0.5.0", "", {}, "sha512-1cYf0SWEuE/alRebahh86XcqoSP5tPKTi9wfXmme7H+3Y59OD+4JXcJZjBZRrjIOMZb2BjoHQmgOU4QyMINZGw=="],
 
     "@scriptca/bun": ["@scriptca/bun@workspace:packages/bun"],
 
@@ -2956,7 +2956,7 @@
 
     "schema-utils": ["schema-utils@4.8.5", "", { "dependencies": { "@types/json-schema": "^7.0.15", "ajv": "^8.20.0", "ajv-formats": "^3.0.1", "ajv-keywords": "^5.1.0" }, "peerDependencies": { "webpack": "^5.0.0" }, "optionalPeers": ["webpack"], "bin": { "schema-utils": "bin/schema-utils.js" } }, "sha512-K1RRP7aTUAY2lGXNzPwjMK6AMMzbETdpF3pTPMEnH/RrpmPx6K1X47/gSebrV+1I9pRcgpwZwqpYBlyZAsliiw=="],
 
-    "scriptc": ["scriptc@0.4.17", "", { "optionalDependencies": { "@scriptc/cli-darwin-arm64": "0.4.17", "@scriptc/cli-darwin-x64": "0.4.17", "@scriptc/cli-linux-arm64-gnu": "0.4.17", "@scriptc/cli-linux-arm64-musl": "0.4.17", "@scriptc/cli-linux-x64-gnu": "0.4.17", "@scriptc/cli-linux-x64-musl": "0.4.17", "@scriptc/cli-win32-x64-msvc": "0.4.17" }, "hasInstallScript": true, "bin": { "scriptc": "bin/scriptc.exe" } }, "sha512-t3C+zTsz8D3wSM6xp6dTkFnpOOodX3l+2OfGt2hSqwxnhGfWz6I4vwHwIqphgrnCLbwCks2ZPWtksPIE9I4lJw=="],
+    "scriptc": ["scriptc@0.5.0", "", { "optionalDependencies": { "@scriptc/cli-darwin-arm64": "0.5.0", "@scriptc/cli-darwin-x64": "0.5.0", "@scriptc/cli-linux-arm64-gnu": "0.5.0", "@scriptc/cli-linux-arm64-musl": "0.5.0", "@scriptc/cli-linux-x64-gnu": "0.5.0", "@scriptc/cli-linux-x64-musl": "0.5.0", "@scriptc/cli-win32-x64-msvc": "0.5.0" }, "hasInstallScript": true, "bin": { "scriptc": "bin/scriptc.exe" } }, "sha512-tTi+fvLbWwM0kUpJHo4yidzz16/fH8VAULiJkRRvKQCFGinKSoBumKouJYMfG4jnUo+ABg4yS+785hdJGPwVuA=="],
 
     "scule": ["scule@1.3.0", "", {}, "sha512-6FtHJEvt+pVMIB9IBY+IcCJ6Z5f1iQnytgyfKMhDKgmzYG+TeH/wx1y3l27rshSbLiSanrR9ffZDrEsmjlQF2g=="],
 
