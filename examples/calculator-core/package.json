@@ -11,8 +11,8 @@
     "contract:check": "scriptca diff"
   },
   "devDependencies": {
-    "scriptc": "^0.5.0",
-    "@scriptc/runtime-wasm32-wasi": "^0.5.0",
+    "scriptc": "^0.5.1",
+    "@scriptc/runtime-wasm32-wasi": "^0.5.1",
     "@unikit-bridge/scriptca": "workspace:*"
   }
 }
