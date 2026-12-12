@@ -38,6 +38,14 @@ export function Benchmarks() {
         </section>
 
         <aside className="grid min-w-0 gap-3">
+          <figure className="rounded-xl border border-border bg-card p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">{copy.signal.title}</h3>
+              <span className="font-mono text-xs text-muted-foreground">M1 Max · Chrome 158</span>
+            </div>
+            <div className="mt-4"><TimingBars timings={recordedBenchmarks.signal} /></div>
+            <figcaption className="mt-4 text-xs leading-relaxed text-muted-foreground">{t.hero.proofNote}</figcaption>
+          </figure>
           <article className="rounded-xl border border-border bg-card p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-sm font-semibold">

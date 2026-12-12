@@ -3,12 +3,12 @@ import { useI18n } from '../i18n';
 
 type Timings = Pick<PairStats, 'wasm' | 'js'> & Partial<Pick<PairStats, 'wasmCalls' | 'jsCalls'>>;
 
-export function TimingBars({ timings, onStage = false }: { timings: Timings; onStage?: boolean }) {
+export function TimingBars({ timings }: { timings: Timings }) {
   const { t, lang } = useI18n();
   const scale = Math.max(timings.wasm, timings.js, 0.001);
   const lanes = [
-    { id: 'wasm', label: t.demo.wasmTime, time: timings.wasm, calls: timings.wasmCalls, bar: onStage ? 'bg-stage-accent' : 'bg-compute' },
-    { id: 'js', label: t.demo.jsTime, time: timings.js, calls: timings.jsCalls, bar: onStage ? 'bg-stage-muted' : 'bg-muted-foreground' },
+    { id: 'wasm', label: t.demo.wasmTime, time: timings.wasm, calls: timings.wasmCalls, bar: 'bg-compute' },
+    { id: 'js', label: t.demo.jsTime, time: timings.js, calls: timings.jsCalls, bar: 'bg-muted-foreground' },
   ];
 
   return (
@@ -27,7 +27,7 @@ export function TimingBars({ timings, onStage = false }: { timings: Timings; onS
               <span className="whitespace-nowrap text-sm font-medium">{formatDuration(time)}</span>
             </span>
           </div>
-          <div aria-hidden="true" className={`mt-2 h-2 overflow-hidden rounded-sm ${onStage ? 'bg-stage-track' : 'bg-muted'}`}>
+          <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-sm bg-muted">
             <div className={`h-full rounded-full ${bar}`} style={{ width: `${time / scale * 100}%` }} />
           </div>
         </li>

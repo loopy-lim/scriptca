@@ -34,17 +34,9 @@
   --border: hsl(240 5.9% 90%);
   --input: hsl(240 5.9% 90%);
   --ring: hsl(240 5.9% 10%);
-  --compute: oklch(44% 0.15 282);
-  --compute-foreground: white;
-  --site-band: oklch(97.5% 0.012 286);
-  --stage-ink: oklch(97% 0.012 285);
-  --stage-highlight: oklch(88% 0.075 231);
-  --stage-muted: oklch(83% 0.027 280);
-  --stage-accent: oklch(92% 0.153 128);
-  --stage-accent-ink: oklch(23% 0.045 132);
-  --stage-track: oklch(28% 0.033 282);
-  --stage-rule: oklch(40% 0.056 280);
-  --stage-panel: oklch(20% 0.038 283);
+  --compute: var(--foreground);
+  --compute-foreground: var(--background);
+  --site-band: color-mix(in srgb, var(--muted) 45%, var(--background));
   --radius: 0.625rem;
 }
 
@@ -68,9 +60,6 @@
   --border: hsl(240 3.7% 15.9%);
   --input: hsl(240 3.7% 15.9%);
   --ring: hsl(240 4.9% 83.9%);
-  --compute: hsl(252 100% 82%);
-  --compute-foreground: hsl(251 44% 13%);
-  --site-band: oklch(18% 0.023 282);
 }
 
 @theme inline {
@@ -99,10 +88,6 @@
   --color-compute: var(--compute);
   --color-compute-foreground: var(--compute-foreground);
   --color-site-band: var(--site-band);
-  --color-stage-highlight: var(--stage-highlight);
-  --color-stage-muted: var(--stage-muted);
-  --color-stage-accent: var(--stage-accent);
-  --color-stage-track: var(--stage-track);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -135,38 +120,6 @@
 @layer utilities {
   .site-shell { @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12; }
 }
-
-/* Dark proof stage, independent of the reader's document theme. */
-.compute-stage {
-  color: var(--stage-ink);
-  background: radial-gradient(ellipse at 84% -6%, oklch(34% 0.128 289), transparent 60%),
-    radial-gradient(ellipse at 5% 98%, oklch(27% 0.078 238), transparent 53%), oklch(16% 0.025 278);
-}
-.stage-drafting {
-  background-image: linear-gradient(to right, color-mix(in srgb, var(--stage-muted) 10%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--stage-muted) 10%, transparent) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: linear-gradient(115deg, transparent 4%, black 65%, transparent);
-}
-.stage-drafting::after {
-  position: absolute;
-  top: -20%; right: 9%; bottom: -26%; width: 34%;
-  content: '';
-  transform: skewX(-24deg);
-  border-inline: 1px solid color-mix(in srgb, var(--stage-muted) 32%, transparent);
-  box-shadow: 2.4rem 0 0 color-mix(in srgb, var(--stage-muted) 7%, transparent), -2.4rem 0 0 color-mix(in srgb, var(--stage-muted) 7%, transparent);
-}
-.benchmark-proof {
-  border: 1px solid var(--stage-rule);
-  background: var(--stage-panel);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--stage-muted) 8%, transparent), 0 20px 45px oklch(10% 0.025 282 / .4);
-}
-.proof-rule, .stage-secondary { border-color: var(--stage-rule); }
-.stage-action { background: var(--stage-accent); color: var(--stage-accent-ink); }
-.stage-action:hover { background: color-mix(in srgb, var(--stage-accent) 84%, white); }
-.stage-secondary { background: color-mix(in srgb, var(--stage-muted) 12%, transparent); }
-.stage-secondary:hover { background: color-mix(in srgb, var(--stage-muted) 21%, transparent); }
-.compute-stage :focus-visible { outline-color: var(--stage-accent); }
 
 .site-skip {
   position: absolute;
