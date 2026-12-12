@@ -145,7 +145,7 @@ jobs:
         shell: bash
         run: |
           curl -fsSL https://ziglang.org/download/0.13.0/zig-windows-x86_64-0.13.0.zip -o zig.zip
-          unzip -q zig.zip -d "$GITHUB_WORKSPACE"
+          pwsh -NoProfile -Command 'Expand-Archive -LiteralPath zig.zip -DestinationPath $env:GITHUB_WORKSPACE'
           # $PWD here is a Git-Bash POSIX path (/d/a/...) which Windows
           # processes cannot resolve — write the Windows form. (The entry
           # lands on PATH for SUBSEQUENT steps only.)
