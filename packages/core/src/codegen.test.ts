@@ -24,7 +24,7 @@ function browserClient(): string {
 describe('generated browser client', () => {
   it('probes a module-relative and an origin-root URL candidate', () => {
     const src = browserClient();
-    assert.match(src, /new URL\(WASM_FILE, import\.meta\.url\)/, 'missing module-relative candidate');
+    assert.ok(src.includes('new URL("calc.wasm", import.meta.url)'), 'bundlers need a static WASM asset URL');
     assert.match(src, /document\.baseURI/, 'missing origin-root candidate (Next public/)');
     assert.match(src, /CANDIDATES\[0\]/, 'missing fallback to the first candidate');
   });

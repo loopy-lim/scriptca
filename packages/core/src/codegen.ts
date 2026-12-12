@@ -422,7 +422,7 @@ const WASM_FILE = '${wasmRelPath}';
 // servers that serve project files — vite dev), then the origin root (a
 // static directory the bundler plugin copies the wasm into — Next public/,
 // vite public/ → dist root). An explicit wasmUrl option always wins.
-const RELATIVE_URL = new URL(WASM_FILE, import.meta.url);
+const RELATIVE_URL = new URL(${JSON.stringify(wasmRelPath)}, import.meta.url);
 function rootUrl(): URL | null {
   try {
     if (typeof document !== 'undefined') return new URL('/' + WASM_FILE, document.baseURI);
