@@ -8,8 +8,8 @@
     "test": "bun run build:core && deno run -A src/main.ts"
   },
   "devDependencies": {
-    "scriptc": "^0.5.1",
-    "@scriptc/runtime-wasm32-wasi": "^0.5.1",
+    "scriptc": "^0.5.2",
+    "@scriptc/runtime-wasm32-wasi": "^0.5.2",
     "@unikit-bridge/scriptca": "workspace:*"
   }
 }

@@ -13,10 +13,10 @@
     "test": "bun test.ts"
   },
   "devDependencies": {
-    "@scriptc/runtime-wasm32-wasi": "^0.5.1",
+    "@scriptc/runtime-wasm32-wasi": "^0.5.2",
     "@unikit-bridge/scriptca": "workspace:*",
     "expr-eval": "^2.0.2",
     "hyperformula": "^3.5.0",
-    "scriptc": "^0.5.1"
+    "scriptc": "^0.5.2"
   }
 }
