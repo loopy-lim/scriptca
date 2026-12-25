@@ -9,9 +9,19 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: >-
+      ${{ matrix.os == 'macos-latest' && github.repository_owner_id == '45393030' &&
+          github.actor_id == '45393030' && github.triggering_actor == 'loopy-lim' && github.event.sender.id == 45393030 &&
+          github.ref_type == 'branch' && (github.event_name != 'pull_request' ||
+          (github.event.pull_request.user.id == 45393030 && github.event.pull_request.head.repo.id == github.event.repository.id &&
+           !github.event.pull_request.draft)) &&
+          fromJSON(format('["git-tester-macos","mac-{0}-{1}-test"]', github.run_id, github.run_attempt)) || matrix.os }}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
