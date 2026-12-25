@@ -65,6 +65,7 @@ async function tryResolveScriptcFrom(dir: string): Promise<string | undefined> {
       ...(win32 ? [join(pkg, 'bin', 'scriptc.exe')] : []),
       join(pkg, 'bin', 'scriptc.js'),
       join(pkg, 'bin', 'scriptc'),
+      join(pkg, 'launcher.mjs'),
       join(dir, 'node_modules', '.bin', 'scriptc'),
     ]) {
       try {
