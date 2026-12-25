@@ -65,6 +65,7 @@ async function tryResolveScriptcFrom(dir: string): Promise<string | undefined> {
       ...(win32 ? [join(pkg, 'bin', 'scriptc.exe')] : []),
       join(pkg, 'bin', 'scriptc.js'),
       join(pkg, 'bin', 'scriptc'),
+      join(pkg, 'launcher.mjs'),
       join(dir, 'node_modules', '.bin', 'scriptc'),
     ]) {
       try {
@@ -96,7 +97,7 @@ export async function resolveScriptc(cwd = process.cwd()): Promise<string> {
 
   // The verified floor — keep in lockstep with the scriptc devDependency pin
   // in the root package.json.
-  const install = await run('bun', ['add', '--dev', 'scriptc@^0.5.1'], { cwd });
+  const install = await run('bun', ['add', '--dev', 'scriptc@^0.6.0'], { cwd });
   if (install.code !== 0) {
     throw new ScriptcaToolchainError(
       'scriptc is not installed and auto-install failed.',
