@@ -123,7 +123,6 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          bun run build
           bun run test
           bun run test:e2e:bun
           bun run test:e2e:node
