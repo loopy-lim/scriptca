@@ -9,7 +9,7 @@
     "build": "bun run build:core && bun run scripts/fake-next-build.mjs && bun --bun next build --webpack",
     "build:turbo": "bun run build:core && bun --bun next build",
     "test:runtime": "bun run build && bun run scripts/next-runtime-smoke.mjs",
-    "test": "bun run test:server && bun run build && bun run test:runtime"
+    "test": "bun run test:server && bun run test:runtime"
   },
   "dependencies": {
     "@unikit-bridge/scriptca": "workspace:*"
