@@ -3,6 +3,9 @@ on:
   push:
   pull_request:
   workflow_dispatch: # scriptc-bump.yml 의 gate 잡이 브랜치에 직접 dispatch 한다 (github.token 이 연 PR 은 pull_request 를 트리거하지 못한다)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   test:
     strategy:
