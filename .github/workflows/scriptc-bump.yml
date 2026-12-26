@@ -106,6 +106,7 @@ jobs:
           echo "status=opened" >> "$GITHUB_OUTPUT"
 
       - name: bump — 핀 전체 + bun.lock
+        if: steps.detect.outputs.status == 'opened'
         working-directory: repo
         env:
           LATEST: ${{ steps.detect.outputs.latest }}
@@ -117,6 +118,7 @@ jobs:
 
       - name: 검증 — build · test · e2e (bun/node)
         id: verify
+        if: steps.detect.outputs.status == 'opened'
         working-directory: repo
         continue-on-error: true
         run: |
@@ -127,6 +129,7 @@ jobs:
           bun run test:e2e:node
 
       - name: 커밋 · 푸시
+        if: steps.detect.outputs.status == 'opened'
         working-directory: repo
         env:
           BRANCH: ${{ steps.detect.outputs.branch }}
@@ -148,6 +151,7 @@ jobs:
 
       - name: PR
         id: pr
+        if: steps.detect.outputs.status == 'opened'
         working-directory: repo
         env:
           GH_TOKEN: ${{ github.token }}
