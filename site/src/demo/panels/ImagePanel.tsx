@@ -6,6 +6,7 @@ import { mandelbrotRgba } from '../../core';
 import { useI18n } from '../../i18n';
 import { GITHUB_URL } from '../../site';
 import spec from '../image-presets.json';
+import { useImagePreset } from '../image-preset';
 
 type ImageStatus = 'loading' | 'match' | 'mismatch' | 'unavailable' | 'renderError';
 const actionClass = 'inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium web:hover:bg-accent';
@@ -13,11 +14,34 @@ const actionClass = 'inline-flex min-h-9 items-center gap-1.5 rounded-md border 
 export function ImagePanel() {
   const { t } = useI18n();
   const copy = t.demo.tabs.image;
+  const { index, setIndex, preset } = useImagePreset();
+  return (
+    <div>
+      <p className="text-sm text-muted-foreground">{copy.desc}</p>
+      <div className="mt-3.5 flex flex-wrap gap-2" role="group" aria-label={copy.presetLabel}>
+        {spec.presets.map(({ id }, next) => (
+          <button
+            type="button"
+            key={id}
+            className={cn(actionClass, index === next && 'border-foreground bg-foreground text-background web:hover:opacity-90 web:hover:bg-foreground')}
+            aria-pressed={next === index}
+            onClick={() => setIndex(next)}
+          >
+            {copy.presets[id as keyof typeof copy.presets]}
+          </button>
+        ))}
+      </div>
+      <ImageResult key={preset.id} preset={preset} />
+    </div>
+  );
+}
+
+function ImageResult({ preset }: { preset: (typeof spec.presets)[number] }) {
+  const { t } = useI18n();
+  const copy = t.demo.tabs.image;
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [index, setIndex] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<ImageStatus>('loading');
-  const preset = spec.presets[index];
   const referenceRoot = `${import.meta.env.BASE_URL}image-demo/`;
   const ready = status !== 'loading' && status !== 'renderError';
 
@@ -70,24 +94,6 @@ export function ImagePanel() {
 
   return (
     <div>
-      <p className="text-sm text-muted-foreground">{copy.desc}</p>
-      <div className="mt-3.5 flex flex-wrap gap-2" role="group" aria-label={copy.presetLabel}>
-        {spec.presets.map(({ id }, next) => (
-          <button
-            type="button"
-            key={id}
-            className={cn(actionClass, index === next && 'border-foreground bg-foreground text-background web:hover:opacity-90 web:hover:bg-foreground')}
-            aria-pressed={next === index}
-            onClick={() => {
-              if (next === index) return;
-              setStatus('loading');
-              setIndex(next);
-            }}
-          >
-            {copy.presets[id as keyof typeof copy.presets]}
-          </button>
-        ))}
-      </div>
       <figure className="mt-3 overflow-hidden rounded-lg border border-border bg-muted/30">
         <canvas
           ref={canvas}

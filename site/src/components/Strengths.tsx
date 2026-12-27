@@ -17,7 +17,7 @@ export function Strengths() {
   const copy = t.strengths;
 
   return (
-    <Section id="why" index="03" eyebrow={copy.eyebrow} title={copy.title} sub={copy.sub}>
+    <Section id="why" title={copy.title} sub={copy.sub}>
       <ul className="divide-y divide-border border-y border-border">
         {evidence.map(({ icon: Icon, href }, index) => {
           const item = copy.items[index];

@@ -18,7 +18,7 @@ export function Benchmarks() {
   const timing = recordedBenchmarks.recursion;
 
   return (
-    <Section id="benchmarks" index="01" eyebrow={copy.eyebrow} title={copy.title} sub={copy.sub} className="bg-site-band">
+    <Section id="benchmarks" title={copy.title} sub={copy.sub}>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <section aria-labelledby="live-benchmark-title" className="min-w-0 rounded-xl border border-border bg-card">
           <header className="flex items-start gap-3 border-b border-border p-4 sm:p-5">

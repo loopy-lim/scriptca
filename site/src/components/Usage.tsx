@@ -12,7 +12,7 @@ export function Usage() {
   const { t } = useI18n();
 
   return (
-    <Section id="usage" index="04" eyebrow={t.usage.eyebrow} title={t.usage.title} sub={t.usage.sub} className="bg-site-band">
+    <Section id="usage" title={t.usage.title} sub={t.usage.sub} className="bg-site-band">
       <ol className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {t.usage.steps.map((step, index) => (
           <li key={step.title} className="flex flex-col rounded-xl border border-border bg-card p-5">

@@ -36,7 +36,7 @@
   --ring: hsl(240 5.9% 10%);
   --compute: var(--foreground);
   --compute-foreground: var(--background);
-  --site-band: color-mix(in srgb, var(--muted) 45%, var(--background));
+  --site-band: color-mix(in srgb, #748cbc 7%, var(--background));
   --radius: 0.625rem;
 }
 
@@ -121,15 +121,19 @@
   .site-shell { @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12; }
 }
 
-.site-skip {
-  position: absolute;
-  z-index: 1;
-  inset: .5rem auto auto 1rem;
-  translate: 0 -160%;
+@font-face {
+  font-family: Syne;
+  src: url('/fonts/syne-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
 }
-.site-skip:focus { translate: 0; }
-.mobile-nav summary { list-style: none; }
-.mobile-nav summary::-webkit-details-marker { display: none; }
+#root {
+  --font-site-display: Syne;
+  --family-line: var(--border);
+  --family-ink: var(--foreground);
+  --family-paper: var(--background);
+  --family-text: color-mix(in srgb, var(--foreground) 72%, var(--background));
+}
 .benchmark-tabs [role='tab'] { text-align: center; }
 .benchmark-tabs [role='tab'] > span { white-space: normal; overflow-wrap: anywhere; }
 .benchmark-tabs [aria-selected='true'] { border-color: color-mix(in srgb, var(--compute) 30%, var(--border)); }

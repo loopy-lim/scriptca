@@ -10,9 +10,7 @@ export function Footer() {
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-6 items-center justify-center rounded-md bg-foreground font-mono text-xs font-semibold text-background">
-                sc
-              </span>
+              <img src="/favicon.svg" alt="" width="28" height="28" />
               <span className="font-semibold tracking-tight">scriptca</span>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">{t.footer.tagline}</p>

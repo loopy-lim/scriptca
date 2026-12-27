@@ -1,18 +1,10 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react';
 import { RotateCcw } from 'lucide-react';
 
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@unikit-bridge/ui';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@unikit-bridge/ui';
 
 import { useI18n } from '../i18n';
 import { DEMO_TABS } from '../demo/types';
-import { Section } from './Section';
 
 // The demo panels import the compiled core (WASM top-level await at module
 // load). Loading them lazily splits that module graph into its own chunk:
@@ -25,10 +17,7 @@ const DemoPanels = lazy(() => import('./LiveDemoPanels'));
  * Catches failures of the lazy chunk above — module init errors surface as
  * render-phase errors through React.lazy, so this boundary actually fires.
  */
-export class DemoErrorBoundary extends Component<
-  { children: ReactNode },
-  { failed: boolean }
-> {
+export class DemoErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -80,36 +69,28 @@ export function LiveDemo() {
   const { t } = useI18n();
 
   return (
-    <Section
-      id="demo"
-      index="02"
-      eyebrow={t.demo.eyebrow}
-      title={t.demo.title}
-      sub={t.demo.sub}
-      headerRight={
-        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1 font-mono text-[11px] font-medium text-secondary-foreground">
-          <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
-          <span>{t.demo.badge}</span>
-        </div>
-      }
-    >
-      <Card>
-        <CardHeader className="border-b border-border pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <CardTitle className="font-mono text-base">{t.demo.sourceTitle}</CardTitle>
-            <CardDescription className="font-mono text-xs">
-              {DEMO_TABS.map((key) => t.demo.tabs[key].label).join(' · ')}
-            </CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent className="pt-6">
-          <DemoErrorBoundary>
-            <Suspense fallback={<DemoLoading />}>
-              <DemoPanels />
-            </Suspense>
-          </DemoErrorBoundary>
-        </CardContent>
-      </Card>
-    </Section>
+    <section id="demo" className="family-demo" aria-labelledby="demo-title">
+      <div>
+        <h2 id="demo-title">{t.demo.title}</h2>
+        <p>{t.demo.sub}</p>
+        <Card>
+          <CardHeader className="border-b border-border pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <CardTitle className="font-mono text-base">{t.demo.sourceTitle}</CardTitle>
+              <CardDescription className="font-mono text-xs">
+                {DEMO_TABS.map((key) => t.demo.tabs[key].label).join(' · ')}
+              </CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <DemoErrorBoundary>
+              <Suspense fallback={<DemoLoading />}>
+                <DemoPanels />
+              </Suspense>
+            </DemoErrorBoundary>
+          </CardContent>
+        </Card>
+      </div>
+    </section>
   );
 }

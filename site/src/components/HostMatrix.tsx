@@ -48,8 +48,6 @@ export function HostMatrix() {
   return (
     <Section
       id="hosts"
-      index="05"
-      eyebrow={t.hosts.eyebrow}
       title={t.hosts.title}
       sub={t.hosts.sub}
       headerRight={filterBar}

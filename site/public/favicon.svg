@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#0a0a0a"/>
-  <text x="32" y="42" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="26" font-weight="600" fill="#fafafa" text-anchor="middle">sc</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <path fill="#779cff" d="M2 14 24 2l22 12-22 12z"/>
+  <path fill="#345cff" d="m2 14 22 12v20L2 34z"/>
+  <path fill="#2341d5" d="m24 26 22-12v20L24 46z"/>
+  <path fill="#fff" d="m7 22 11 10v2L7 33v-3l6 .6-6-5zm22 11 12-7v3l-12 7z"/>
 </svg>

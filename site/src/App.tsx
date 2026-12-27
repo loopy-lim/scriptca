@@ -1,3 +1,4 @@
+import { ImagePresetProvider } from './demo/image-preset';
 import { Benchmarks } from './components/Benchmarks';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
@@ -12,9 +13,11 @@ export default function App() {
     <>
       <Nav />
       <main id="main-content" tabIndex={-1}>
-        <Hero />
+        <ImagePresetProvider>
+          <Hero />
+          <LiveDemo />
+        </ImagePresetProvider>
         <Benchmarks />
-        <LiveDemo />
         <Strengths />
         <Usage />
         <HostMatrix />
