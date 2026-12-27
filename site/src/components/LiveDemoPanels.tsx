@@ -5,9 +5,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@unikit-bridge/ui';
 import { useI18n } from '../i18n';
 import { CalciumPanel } from '../demo/panels/CalciumPanel';
 import { ImagePanel } from '../demo/panels/ImagePanel';
+import { useImagePreset } from '../demo/image-preset';
+import spec from '../demo/image-presets.json';
 import { DEMO_TABS, type DemoTabKey } from '../demo/types';
 import { highlightCode } from '../highlight';
-import { ScrollHint } from './ScrollHint';
+import { CodeXml } from 'lucide-react';
 
 /**
  * The tabbed demo panels — the React.lazy chunk that pulls in the compiled
@@ -24,10 +26,19 @@ export default function DemoPanels() {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<DemoTabKey>('image');
   const activeMeta = t.demo.tabs[activeTab];
+  const { preset } = useImagePreset();
+  const code = activeTab === 'image' ? `const args = [
+  ${spec.width}, ${spec.height},
+  ${preset.centerX}, ${preset.centerY},
+  ${preset.scale},
+  ${spec.iterations},
+] as const;
+
+${activeMeta.code}` : activeMeta.code;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-      <div className="min-w-0 lg:col-span-7">
+    <div className="playground core-demo">
+      <div className="min-w-0 p-4 sm:p-6">
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as DemoTabKey)}>
           <TabsList className="max-w-full overflow-x-auto">
             {DEMO_TABS.map((key) => (
@@ -46,21 +57,10 @@ export default function DemoPanels() {
           })}
         </Tabs>
       </div>
-      <div className="min-w-0 overflow-hidden rounded-lg border border-border bg-muted/30 lg:col-span-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/50 px-3.5 py-2">
-          <span className="font-mono text-xs text-foreground">{activeMeta.label}</span>
-          <span className="font-mono text-[11px] text-muted-foreground">{activeMeta.abi}</span>
-        </div>
-        <ScrollHint>
-          <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-foreground">
-            <code dangerouslySetInnerHTML={{ __html: highlightCode(activeMeta.code, 'ts') }} />
-          </pre>
-        </ScrollHint>
-        <div className="border-t border-border px-3.5 py-2.5">
-          <p className="font-mono text-[11px] leading-relaxed text-muted-foreground">
-            {activeMeta.source}
-          </p>
-        </div>
+      <div className="play-source font-mono">
+        <div className="play-file"><CodeXml size={18} aria-hidden />{activeMeta.source}</div>
+        <pre><code dangerouslySetInnerHTML={{ __html: highlightCode(code, 'ts') }} /></pre>
+        <div className="core-format">{activeMeta.abi}</div>
       </div>
     </div>
   );

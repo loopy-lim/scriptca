@@ -28,7 +28,7 @@ const ko = {
     title2: '웹과 서버에서.',
     sub: 'TypeScript로 계산 로직을 작성하면 브라우저용 WASM과 서버용 네이티브 라이브러리를 만듭니다.',
     pixels: '이미지 데모',
-    nextImage: '다른 그림 보기. 현재 예시',
+    nextImage: '다른 그림 보기',
     proofLabel: '브라우저 실측',
     wasmWins: 'WASM이 더 빠름',
     proofNote: '같은 TypeScript 소스 · 5회 실행 중앙값 · 호출당 시간, 짧을수록 빠름',
@@ -144,7 +144,6 @@ await integrateSignal(0, 1, 1e-13);`,
   demo: {
     title: '같은 코어가 만드는 같은 결과',
     sub: '브라우저 WASM과 Node 네이티브 빌드가 만든 픽셀을 비교하세요.',
-    sourceTitle: '공유 코어 예제',
     run: '실행',
     running: '측정 중…',
     result: '결과',
@@ -157,7 +156,6 @@ await integrateSignal(0, 1, 1e-13);`,
     tabs: {
       image: {
         label: '이미지 생성',
-        desc: '프리셋을 선택하면 브라우저가 픽셀을 다시 계산합니다. Node 네이티브로 생성한 기준 PNG도 받을 수 있습니다.',
         abi: 'RGBA → PNG',
         code: `// 브라우저: Vite 드롭인이 WASM 실행
 import { mandelbrotRgba } from '../../core';

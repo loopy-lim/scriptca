@@ -25,7 +25,7 @@ const en: Dict = {
     title2: 'Web and server.',
     sub: 'Write your calculations once in TypeScript. Compile them to WASM for the browser and a native library for your server.',
     pixels: 'Image demo',
-    nextImage: 'Show another illustration. Current example',
+    nextImage: 'Try another image',
     proofLabel: 'Measured in browser',
     wasmWins: 'faster in WASM',
     proofNote: 'Same TypeScript source · median of five runs · time per call, lower is better',
@@ -141,7 +141,6 @@ await integrateSignal(0, 1, 1e-13);`,
   demo: {
     title: 'Same core, same result',
     sub: 'Compare the WASM image with a reference rendered by the native Node build.',
-    sourceTitle: 'Shared core examples',
     run: 'Run',
     running: 'measuring…',
     result: 'Result',
@@ -154,7 +153,6 @@ await integrateSignal(0, 1, 1e-13);`,
     tabs: {
       image: {
         label: 'Image generation',
-        desc: 'Select a preset to render it in your browser. You can also download the reference PNG generated natively in Node.',
         abi: 'RGBA → PNG',
         code: `// Browser: the Vite drop-in runs WASM
 import { mandelbrotRgba } from '../../core';

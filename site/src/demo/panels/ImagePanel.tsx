@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, ExternalLink } from 'lucide-react';
+import { CircleCheck, Download, ExternalLink } from 'lucide-react';
 import { cn } from '@unikit-bridge/ui';
 
 import { mandelbrotRgba } from '../../core';
@@ -17,8 +17,7 @@ export function ImagePanel() {
   const { index, setIndex, preset } = useImagePreset();
   return (
     <div>
-      <p className="text-sm text-muted-foreground">{copy.desc}</p>
-      <div className="mt-3.5 flex flex-wrap gap-2" role="group" aria-label={copy.presetLabel}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={copy.presetLabel}>
         {spec.presets.map(({ id }, next) => (
           <button
             type="button"
@@ -105,7 +104,8 @@ function ImageResult({ preset }: { preset: (typeof spec.presets)[number] }) {
         />
         <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2.5 text-xs">
           <span>{copy.browserLabel} · {spec.width}×{spec.height}</span>
-          <span role="status" className={cn('text-muted-foreground', status === 'match' && 'font-medium text-foreground')}>
+          <span role="status" className={cn('inline-flex items-center gap-1.5 text-muted-foreground', status === 'match' && 'font-medium text-foreground')}>
+            {status === 'match' && <CircleCheck size={15} aria-hidden className="text-emerald-700 dark:text-emerald-400" />}
             {copy.status[status]}
           </span>
         </figcaption>

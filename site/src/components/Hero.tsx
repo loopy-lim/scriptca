@@ -1,9 +1,10 @@
 import { useImagePreset } from '../demo/image-preset';
-import { ArrowRight, CirclePlay, Terminal } from 'lucide-react';
+import { ArrowRight, CirclePlay, MousePointerClick, Terminal } from 'lucide-react';
 import spec from '../demo/image-presets.json';
 import { useI18n } from '../i18n';
 import { UNIKIT_URL } from '../site';
 import './family.css';
+import './playground.css';
 
 function BuildArt() {
   const { t } = useI18n();
@@ -12,7 +13,7 @@ function BuildArt() {
   return (
     <button
       type="button"
-      className="family-art"
+      className="family-art play-art"
       onClick={() => setIndex((index + 1) % spec.presets.length)}
       aria-label={`${t.hero.nextImage}: ${names[preset.id as keyof typeof names]}`}
     >
@@ -103,6 +104,7 @@ function BuildArt() {
           d="m259 57 5 15 14 5-14 5-5 15-5-15-14-5 14-5zm330 242 5 15 14 5-14 5-5 15-5-15-14-5 14-5z"
         />
       </svg>
+      <span className="art-hint" aria-hidden><MousePointerClick />{t.hero.nextImage}</span>
     </button>
   );
 }

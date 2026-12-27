@@ -1,10 +1,9 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react';
 import { RotateCcw } from 'lucide-react';
 
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@unikit-bridge/ui';
+import { Button } from '@unikit-bridge/ui';
 
 import { useI18n } from '../i18n';
-import { DEMO_TABS } from '../demo/types';
 
 // The demo panels import the compiled core (WASM top-level await at module
 // load). Loading them lazily splits that module graph into its own chunk:
@@ -73,23 +72,11 @@ export function LiveDemo() {
       <div>
         <h2 id="demo-title">{t.demo.title}</h2>
         <p>{t.demo.sub}</p>
-        <Card>
-          <CardHeader className="border-b border-border pb-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <CardTitle className="font-mono text-base">{t.demo.sourceTitle}</CardTitle>
-              <CardDescription className="font-mono text-xs">
-                {DEMO_TABS.map((key) => t.demo.tabs[key].label).join(' · ')}
-              </CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <DemoErrorBoundary>
-              <Suspense fallback={<DemoLoading />}>
-                <DemoPanels />
-              </Suspense>
-            </DemoErrorBoundary>
-          </CardContent>
-        </Card>
+        <DemoErrorBoundary>
+          <Suspense fallback={<DemoLoading />}>
+            <DemoPanels />
+          </Suspense>
+        </DemoErrorBoundary>
       </div>
     </section>
   );
