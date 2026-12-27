@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 
 import { Button } from '@unikit-bridge/ui';
 
@@ -77,6 +77,9 @@ export function LiveDemo() {
             <DemoPanels />
           </Suspense>
         </DemoErrorBoundary>
+        <a href="#usage" className="play-next mt-3">
+          {t.hero.quickstartLabel} <ArrowRight size={16} aria-hidden />
+        </a>
       </div>
     </section>
   );

@@ -35,7 +35,7 @@ cd scriptca
 bun install
 bun run build
 bun run --filter @scriptca/site dev`,
-    quickstartNote: 'The scriptca CLI is not published to npm yet. Build it from source to run these demos locally.',
+    quickstartNote: 'Use Bun and a native toolchain to run the demos locally. The scriptca CLI is not on npm yet.',
     router: {
       header: 'src/core.ts → target routing',
       badge: '1 core · N hosts',
@@ -154,6 +154,7 @@ await integrateSignal(0, 1, 1e-13);`,
       image: {
         label: 'Image generation',
         abi: 'RGBA → PNG',
+        copyArgs: 'Copy inputs',
         code: `// Browser: the Vite drop-in runs WASM
 import { mandelbrotRgba } from '../../core';
 const preview = mandelbrotRgba(...args);
@@ -273,6 +274,7 @@ const value = engine.wbGet(idx);`,
   },
   common: {
     copy: 'Copy',
+    copyFailed: 'Select and copy manually',
     copied: 'Copied',
   },
 };

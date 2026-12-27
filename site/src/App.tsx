@@ -17,9 +17,9 @@ export default function App() {
           <Hero />
           <LiveDemo />
         </ImagePresetProvider>
+        <Usage />
         <Benchmarks />
         <Strengths />
-        <Usage />
         <HostMatrix />
       </main>
       <Footer />

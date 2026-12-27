@@ -148,7 +148,10 @@
 }
 .core-demo .play-file svg { flex: none; }
 .core-demo pre { font-size: clamp(.775rem, 1vw, .875rem); white-space: pre-wrap; overflow-wrap: anywhere; padding: clamp(1rem, 2vw, 1.6rem); }
-.core-format { margin-top: auto; color: var(--code-muted); border-top: 1px solid var(--code-rule); padding: 1rem clamp(1rem, 2vw, 1.6rem); font-size: .8125rem; }
+.core-format { margin-top: auto; color: var(--code-muted); border-top: 1px solid var(--code-rule); padding: .5rem clamp(1rem, 2vw, 1.6rem); font-size: .8125rem; }
+.core-format button { color: var(--code-ink); }
+.core-format button:hover { background: var(--code-rule); }
+.core-format button:focus-visible { outline: 2px solid var(--code-key); }
 .core-demo [role='group'] button { min-height: 2.75rem; cursor: pointer; }
 .core-demo [role='group'] [aria-pressed='true'] { background: #3056f5; color: white; border-color: #3056f5; }
 @media (max-width: 60rem) {

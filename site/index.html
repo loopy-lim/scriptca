@@ -19,16 +19,13 @@
     <script>
       // Pre-paint: restore the saved color scheme and language so the first
       // frame already matches what the visitor chose last time.
+      var scheme, savedLang;
       try {
-        if (localStorage.getItem('scriptca-theme') === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
-        var savedLang = localStorage.getItem('scriptca-lang');
-        var lang = savedLang || (navigator.language.startsWith('ko') ? 'ko' : 'en');
-        document.documentElement.lang = lang;
-      } catch (e) {
-        /* storage unavailable — defaults apply */
-      }
+        scheme = localStorage.getItem('scriptca-theme');
+        savedLang = localStorage.getItem('scriptca-lang');
+      } catch {}
+      document.documentElement.classList.toggle('dark', scheme === 'dark' || (scheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
+      document.documentElement.lang = savedLang || (navigator.language.startsWith('ko') ? 'ko' : 'en');
     </script>
   </head>
   <body>

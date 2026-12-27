@@ -38,7 +38,7 @@ cd scriptca
 bun install
 bun run build
 bun run --filter @scriptca/site dev`,
-    quickstartNote: 'scriptca CLI는 아직 npm에 공개되지 않았습니다. 소스에서 빌드한 뒤 라이브 데모를 로컬로 실행할 수 있습니다.',
+    quickstartNote: 'Bun과 네이티브 빌드 도구를 준비하고 데모를 로컬에서 실행하세요. scriptca CLI는 아직 npm에 공개되지 않았습니다.',
     router: {
       header: 'src/core.ts → 타깃 라우팅',
       badge: '1 core · N hosts',
@@ -157,6 +157,7 @@ await integrateSignal(0, 1, 1e-13);`,
       image: {
         label: '이미지 생성',
         abi: 'RGBA → PNG',
+        copyArgs: '입력값 복사',
         code: `// 브라우저: Vite 드롭인이 WASM 실행
 import { mandelbrotRgba } from '../../core';
 const preview = mandelbrotRgba(...args);
@@ -275,6 +276,7 @@ const value = engine.wbGet(idx);`,
   },
   common: {
     copy: '복사',
+    copyFailed: '직접 선택해 복사하세요',
     copied: '복사됨',
   },
 };

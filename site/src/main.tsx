@@ -12,7 +12,10 @@ if (!root) throw new Error('#root not found — check index.html');
 
 createRoot(root).render(
   <StrictMode>
-    <UnikitThemeProvider storageKey="scriptca-theme">
+    <UnikitThemeProvider
+      storageKey="scriptca-theme"
+      defaultColorScheme={document.documentElement.classList.contains('dark') ? 'dark' : 'light'}
+    >
       <LangProvider>
         <App />
       </LangProvider>

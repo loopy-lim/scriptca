@@ -10,6 +10,7 @@ import spec from '../demo/image-presets.json';
 import { DEMO_TABS, type DemoTabKey } from '../demo/types';
 import { highlightCode } from '../highlight';
 import { CodeXml } from 'lucide-react';
+import { CopyCode } from './CodeBlock';
 
 /**
  * The tabbed demo panels — the React.lazy chunk that pulls in the compiled
@@ -27,14 +28,13 @@ export default function DemoPanels() {
   const [activeTab, setActiveTab] = useState<DemoTabKey>('image');
   const activeMeta = t.demo.tabs[activeTab];
   const { preset } = useImagePreset();
-  const code = activeTab === 'image' ? `const args = [
+  const args = `const args = [
   ${spec.width}, ${spec.height},
   ${preset.centerX}, ${preset.centerY},
   ${preset.scale},
   ${spec.iterations},
-] as const;
-
-${activeMeta.code}` : activeMeta.code;
+] as const;`;
+  const code = activeTab === 'image' ? `${args}\n\n${activeMeta.code}` : activeMeta.code;
 
   return (
     <div className="playground core-demo">
@@ -60,7 +60,10 @@ ${activeMeta.code}` : activeMeta.code;
       <div className="play-source font-mono">
         <div className="play-file"><CodeXml size={18} aria-hidden />{activeMeta.source}</div>
         <pre><code dangerouslySetInnerHTML={{ __html: highlightCode(code, 'ts') }} /></pre>
-        <div className="core-format">{activeMeta.abi}</div>
+        <div className="core-format flex flex-wrap items-center justify-between gap-2">
+          {activeMeta.abi}
+          {activeTab === 'image' && <CopyCode key={args} code={args} label={t.demo.tabs.image.copyArgs} />}
+        </div>
       </div>
     </div>
   );

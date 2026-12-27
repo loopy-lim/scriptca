@@ -4,15 +4,39 @@ import { highlightCode } from '../highlight';
 import { useI18n } from '../i18n';
 import { CodeBlock } from './CodeBlock';
 import { ScrollHint } from './ScrollHint';
-import { Section } from './Section';
 import { GITHUB_URL } from '../site';
 
-/** The "when & how" answer: 3-step workflow, then what belongs in the core vs TS. */
 export function Usage() {
   const { t } = useI18n();
-
   return (
-    <Section id="usage" title={t.usage.title} sub={t.usage.sub} className="bg-site-band">
+    <section id="usage" aria-labelledby="usage-title" tabIndex={-1} className="border-t border-border py-12 md:py-18">
+      <div className="site-shell">
+        <div className="grid items-center gap-6 lg:grid-cols-2">
+          <div>
+            <h2 id="usage-title" className="text-[clamp(1.65rem,2.6vw,2.35rem)] font-bold tracking-[-.045em]">
+              {t.hero.quickstartLabel}
+            </h2>
+            <p className="mt-3 max-w-lg leading-relaxed text-muted-foreground">{t.hero.quickstartNote}</p>
+            <a href={`${GITHUB_URL}/blob/main/docs/getting-started.md#path-a--from-a-checkout-of-this-repo-works-today`} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-compute underline underline-offset-4">
+              {t.usage.sourceGuide}<ArrowRight aria-hidden="true" className="size-4" />
+            </a>
+          </div>
+          <CodeBlock title="Terminal" code={t.hero.quickstart} />
+        </div>
+        <details className="mt-6 border-t border-border pt-3">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">{t.usage.title}</summary>
+          <CoreGuide />
+        </details>
+      </div>
+    </section>
+  );
+}
+
+function CoreGuide() {
+  const { t } = useI18n();
+  return (
+    <>
+      <p className="mb-5 text-muted-foreground">{t.usage.sub}</p>
       <ol className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {t.usage.steps.map((step, index) => (
           <li key={step.title} className="flex flex-col rounded-xl border border-border bg-card p-5">
@@ -31,16 +55,6 @@ export function Usage() {
         ))}
       </ol>
       <p className="mt-3 text-xs text-muted-foreground">{t.usage.stepsNote}</p>
-      <div className="mt-6 grid items-center gap-4 rounded-xl border border-border bg-card p-4 sm:p-5 lg:grid-cols-[minmax(0,.75fr)_minmax(0,1.25fr)]">
-        <div>
-          <p className="text-base font-semibold">{t.hero.quickstartLabel}</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.hero.quickstartNote}</p>
-          <a href={`${GITHUB_URL}/blob/main/docs/getting-started.md#path-a--from-a-checkout-of-this-repo-works-today`} className="mt-2 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-compute underline underline-offset-4">
-            {t.usage.sourceGuide}<ArrowRight aria-hidden="true" className="size-4" />
-          </a>
-        </div>
-        <CodeBlock title="Terminal" code={t.hero.quickstart} />
-      </div>
 
       <div className="mt-10 grid gap-3 lg:grid-cols-2">
         <div className="rounded-xl border border-border bg-card p-5">
@@ -75,6 +89,6 @@ export function Usage() {
         {t.usage.benchLink}
         <ArrowRight className="size-3.5" />
       </a>
-    </Section>
+    </>
   );
 }

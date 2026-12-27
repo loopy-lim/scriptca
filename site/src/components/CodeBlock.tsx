@@ -1,11 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 
 import { Button, cn } from '@unikit-bridge/ui';
 
 import { highlightCode } from '../highlight';
 import { useI18n } from '../i18n';
-import { ScrollHint } from './ScrollHint';
 
 type CodeBlockProps = {
   code: string;
@@ -14,12 +13,16 @@ type CodeBlockProps = {
   className?: string;
 };
 
-/** Terminal-style code panel with a working copy button (clipboard + fallback). */
-export function CodeBlock({ code, title, lang = 'bash', className }: CodeBlockProps) {
+export function CopyCode({ code, label }: { code: string; label?: string }) {
   const { t } = useI18n();
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState('');
+  useEffect(() => {
+    if (!status) return;
+    const timer = window.setTimeout(() => setStatus(''), 2500);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
-  const copy = useCallback(async () => {
+  async function copy() {
     try {
       await navigator.clipboard.writeText(code);
     } catch {
@@ -31,33 +34,36 @@ export function CodeBlock({ code, title, lang = 'bash', className }: CodeBlockPr
       document.body.appendChild(ta);
       ta.select();
       try {
-        document.execCommand('copy');
+        if (!document.execCommand('copy')) return setStatus(t.common.copyFailed);
+      } catch {
+        return setStatus(t.common.copyFailed);
       } finally {
         document.body.removeChild(ta);
       }
     }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
-  }, [code]);
+    setStatus(t.common.copied);
+  }
 
   return (
+    <Button variant="ghost" size="sm" onPress={copy} aria-label={label ?? t.common.copy} className="min-h-11 shrink-0 px-2">
+      <span role="status" className="inline-flex items-center gap-1.5 text-xs">
+        {status === t.common.copied ? <Check size={15} /> : <Copy size={15} />}
+        {status || label}
+      </span>
+    </Button>
+  );
+}
+
+export function CodeBlock({ code, title, lang = 'bash', className }: CodeBlockProps) {
+  return (
     <div className={cn('overflow-hidden rounded-lg border border-border bg-muted/40', className)}>
-      <div className="flex h-9 items-center justify-between border-b border-border px-3">
+      <div className="flex min-h-11 items-center justify-between border-b border-border px-3">
         <span className="font-mono text-xs text-muted-foreground">{title ?? 'sh'}</span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onPress={copy}
-          aria-label={copied ? t.common.copied : t.common.copy}
-        >
-          {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-        </Button>
+        <CopyCode key={code} code={code} />
       </div>
-      <ScrollHint>
-        <pre className="web:overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-foreground">
-          <code dangerouslySetInnerHTML={{ __html: highlightCode(code, lang) }} />
-        </pre>
-      </ScrollHint>
+      <pre className="p-4 font-mono text-[13px] leading-relaxed whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
+        <code dangerouslySetInnerHTML={{ __html: highlightCode(code, lang) }} />
+      </pre>
     </div>
   );
 }
