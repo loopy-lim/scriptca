@@ -11,21 +11,16 @@
  * detected as |v| > 100000000000000000000000000000000000000, which only Inf can exceed).
  */
 
-// ---------- workbook state (module-level; one wasm instance = one book) ------
 let NROWS = 0;
 let NCOLS = 0;
 let NCELLS = 0;
 
-// R7: EVERY store is f64 — scriptc converts u8/i32 array loads to f64 on
-// every access (one uitofp each); f64 arrays load conversion-free. Indices
-// and flags ride f64 exactly (≤ 2^53).
 let vals = new Float64Array(0);     // R2: values always f64
 let kinds = new Uint8Array(0);      // 0 empty · 1 number · 2 formula · 3 error cell (u8: scanned hot)
 let astRoot = new Float64Array(0);  // formula AST root node, -1 none
 let computed = new Uint8Array(0);   // formula value valid this pass (u8: scanned hot)
 let visiting = new Uint8Array(0);   // cycle detection (u8: 0/1)
 
-// ---------- dependency graph (M1; SoA lists, grown at set-time only) --------
 // Forward list of cell c = cells c reads (N_REF cells + every cell a N_RANGE
 // covers). Reverse list = cells that read c. Packed (start,count) runs in one
 // bump-allocated pool: append at the pool tail is O(1), otherwise the list
@@ -46,7 +41,6 @@ let dirtyList = new Float64Array(0);
 let dirtyStack = new Float64Array(0);
 let dirtyCount = 0;
 
-// ---------- token arena (R4: reused per parse) ------------------------------
 const TOK_MAX = 512;
 const tokKind = new Float64Array(TOK_MAX);
 const tokNum = new Float64Array(TOK_MAX); // T_NUM value · T_CELL row · T_FUNC id
@@ -54,13 +48,11 @@ const tokPos = new Float64Array(TOK_MAX); // T_CELL col · ident start byte
 const tokLen = new Float64Array(TOK_MAX); // ident length
 let tokCount = 0;
 
-// T_ tokens
 const T_END = 0, T_NUM = 1, T_CELL = 2, T_FUNC = 3, T_IDENT = 4,
   T_LP = 5, T_RP = 6, T_COMMA = 7, T_COLON = 8,
   T_PLUS = 9, T_MINUS = 10, T_STAR = 11, T_SLASH = 12, T_CARET = 13,
   T_LT = 14, T_GT = 15, T_LE = 16, T_GE = 17, T_EQ = 18, T_NE = 19;
 
-// ---------- AST arena (R4: pooled; reset only by wbInit / benchParse) -------
 const AST_MAX = 524288; // 512k nodes × 5 f64 arrays = 20 MB pooled arena
 const ndKind = new Uint8Array(AST_MAX); // small-int node kinds: === compares fold (no Scratch boxing)
 const ndA = new Float64Array(AST_MAX);    // REF cell · RANGE start · CALL funcId · op left
@@ -69,7 +61,6 @@ const ndSib = new Float64Array(AST_MAX);  // next argument (child chain)
 const ndVal = new Float64Array(AST_MAX);  // N_NUM literal
 let astCount = 0;
 
-// N_ node kinds
 const N_NUM = 1, N_REF = 2, N_RANGE = 3, N_CALL = 4, N_NEG = 5,
   N_ADD = 6, N_SUB = 7, N_MUL = 8, N_DIV = 9, N_POW = 10,
   N_LT = 11, N_GT = 12, N_LE = 13, N_GE = 14, N_EQ = 15, N_NE = 16,
@@ -82,10 +73,9 @@ const F_SUM = 1, F_AVERAGE = 2, F_MIN = 3, F_MAX = 4, F_COUNT = 5,
   F_POWER = 17, F_PRODUCT = 18, F_SQRT = 19, F_FLOOR = 20, F_CEIL = 21,
   F_LET = 22, F_LAMBDA = 23, F_SUMPRODUCT = 24;
 
-// ---------- parse/eval scratch ----------------------------------------------
 const SRC_MAX = 4096;
 const srcF = new Float64Array(SRC_MAX); // input bytes, converted once (R7)
-let tc = 0;                  // token cursor during parse
+let tokenCursor = 0;
 let parseSink = 0;           // keeps parse results live across iterations
 
 // aggregate accumulators (single-pass SUM/COUNT/MIN/MAX/PRODUCT)
@@ -99,7 +89,6 @@ let g_pcnt = 0;
 // LCG state for benchBuild (bounded: never exceeds 2^53)
 let lcgState = 42;
 
-// ---------------- small numeric helpers (no Math.*) -------------------------
 function myFloor(x: number): number {
   const t = x % 1;
   const f = x - t;
@@ -141,7 +130,6 @@ function lcgNext(): number {
   return (lcgState / 233280) * 100;
 }
 
-// ---------------- node allocator --------------------------------------------
 function newNode(k: number): number {
   if (astCount >= AST_MAX) return -1;
   const i = astCount;
@@ -154,41 +142,38 @@ function newNode(k: number): number {
   return i;
 }
 
-// ---------------- function-name resolution ----------------------------------
-// (len, b1, b2) is unique across the 21 names — verified in the concept doc.
 function funcIdFrom(src: Float64Array, s: number, e: number): number {
   const len = e - s;
   if (s + 1 >= e) return -1;
   const b1 = src[s];
   const b2 = src[s + 1];
-  if (len === 3 && b1 === 83 && b2 === 85) return F_SUM;          // SUM
-  if (len === 7 && b1 === 65 && b2 === 86) return F_AVERAGE;      // AVERAGE
-  if (len === 3 && b1 === 77 && b2 === 73) return F_MIN;          // MIN
-  if (len === 3 && b1 === 77 && b2 === 65) return F_MAX;          // MAX
-  if (len === 5 && b1 === 67 && b2 === 79) return F_COUNT;        // COUNT
-  if (len === 6 && b1 === 67 && b2 === 79) return F_COUNTA;       // COUNTA
-  if (len === 2 && b1 === 73 && b2 === 70) return F_IF;           // IF
-  if (len === 7 && b1 === 73 && b2 === 70) return F_IFERROR;      // IFERROR (7 letters!)
-  if (len === 3 && b1 === 65 && b2 === 78) return F_AND;          // AND
-  if (len === 2 && b1 === 79 && b2 === 82) return F_OR;           // OR
-  if (len === 3 && b1 === 78 && b2 === 79) return F_NOT;          // NOT
-  if (len === 5 && b1 === 82 && b2 === 79) return F_ROUND;        // ROUND
-  if (len === 3 && b1 === 65 && b2 === 66) return F_ABS;          // ABS
-  if (len === 3 && b1 === 77 && b2 === 79) return F_MOD;          // MOD
-  if (len === 4 && b1 === 83 && b2 === 73) return F_SIGN;         // SIGN
-  if (len === 3 && b1 === 73 && b2 === 78) return F_INT;          // INT
-  if (len === 5 && b1 === 80 && b2 === 79) return F_POWER;        // POWER
-  if (len === 7 && b1 === 80 && b2 === 82) return F_PRODUCT;      // PRODUCT
-  if (len === 4 && b1 === 83 && b2 === 81) return F_SQRT;         // SQRT
-  if (len === 5 && b1 === 70 && b2 === 76) return F_FLOOR;        // FLOOR
-  if (len === 4 && b1 === 67 && b2 === 69) return F_CEIL;         // CEIL
-  if (len === 3 && b1 === 76 && b2 === 69) return F_LET;          // LET
-  if (len === 6 && b1 === 76 && b2 === 65) return F_LAMBDA;       // LAMBDA
-  if (len === 10 && b1 === 83 && b2 === 85) return F_SUMPRODUCT;  // SUMPRODUCT
+  if (len === 3 && b1 === 83 && b2 === 85) return F_SUM;
+  if (len === 7 && b1 === 65 && b2 === 86) return F_AVERAGE;
+  if (len === 3 && b1 === 77 && b2 === 73) return F_MIN;
+  if (len === 3 && b1 === 77 && b2 === 65) return F_MAX;
+  if (len === 5 && b1 === 67 && b2 === 79) return F_COUNT;
+  if (len === 6 && b1 === 67 && b2 === 79) return F_COUNTA;
+  if (len === 2 && b1 === 73 && b2 === 70) return F_IF;
+  if (len === 7 && b1 === 73 && b2 === 70) return F_IFERROR;
+  if (len === 3 && b1 === 65 && b2 === 78) return F_AND;
+  if (len === 2 && b1 === 79 && b2 === 82) return F_OR;
+  if (len === 3 && b1 === 78 && b2 === 79) return F_NOT;
+  if (len === 5 && b1 === 82 && b2 === 79) return F_ROUND;
+  if (len === 3 && b1 === 65 && b2 === 66) return F_ABS;
+  if (len === 3 && b1 === 77 && b2 === 79) return F_MOD;
+  if (len === 4 && b1 === 83 && b2 === 73) return F_SIGN;
+  if (len === 3 && b1 === 73 && b2 === 78) return F_INT;
+  if (len === 5 && b1 === 80 && b2 === 79) return F_POWER;
+  if (len === 7 && b1 === 80 && b2 === 82) return F_PRODUCT;
+  if (len === 4 && b1 === 83 && b2 === 81) return F_SQRT;
+  if (len === 5 && b1 === 70 && b2 === 76) return F_FLOOR;
+  if (len === 4 && b1 === 67 && b2 === 69) return F_CEIL;
+  if (len === 3 && b1 === 76 && b2 === 69) return F_LET;
+  if (len === 6 && b1 === 76 && b2 === 65) return F_LAMBDA;
+  if (len === 10 && b1 === 83 && b2 === 85) return F_SUMPRODUCT;
   return -1;
 }
 
-// ---------- name table (M1: interned LET/LAMBDA identifier bytes) -----------
 // Name identity is by content: the same spelling anywhere in any formula gets
 // one id. Resolution is dynamic over the machine's binding stack (scoped by
 // the per-cell bind floor), so ids only need to be stable within a book.
@@ -227,7 +212,6 @@ function internName(s: number, e: number): number {
   return id;
 }
 
-// ---------------- tokenizer ---------------------------------------------------
 function tokenize(bytes: Uint8Array, n: number): number {
   if (n > SRC_MAX) return -1;
   let q0 = 0;
@@ -326,7 +310,6 @@ function tokenize(bytes: Uint8Array, n: number): number {
   return t + 1;
 }
 
-// ---------------- parser (single-loop precedence machine) --------------------
 // 2026-11-17 §1-e rewrite. The M0 recursive-descent level chain
 // (parseExpr→parseCmp→…→parseAtom, plus parseArgList) paid the T1 wrapper tax
 // (~30ns) at every level per atom — the JSC parse gate 2.21×. This is the R8
@@ -361,10 +344,6 @@ const psPend = new Float64Array(PS_MAX); // marker: valTop+1 at its last comma (
 // They live as parseSub locals, threaded through parseLet/parseLambda as
 // plain f64 parameters — free in every tier.
 
-/** Parse one expression starting at tc, stopping WITHOUT consuming at the
- *  first token that cannot continue it (COMMA, RP, END or a stray byte) —
- *  the enclosing context (argument list, LET/LAMBDA pair, wbSetFormula)
- *  decides what the stopper must be. Root node id, or -1 on error. */
 function parseSub(op0: number, val0: number): number {
   let opTop = op0;
   let valTop = val0;
@@ -372,28 +351,28 @@ function parseSub(op0: number, val0: number): number {
   const valBase = val0;
   let expectVal = 1; // 1 = operand position (a +/- here is unary)
   while (true) {
-    const k = tokKind[tc];
+    const k = tokKind[tokenCursor];
     if (k === T_END) break;
     if (k === T_NUM) {
       if (astCount >= AST_MAX || valTop >= PS_MAX) return -1;
       const n = astCount;
       astCount = astCount + 1;
-      ndKind[n] = N_NUM; ndA[n] = -1; ndB[n] = -1; ndSib[n] = -1; ndVal[n] = tokNum[tc];
+      ndKind[n] = N_NUM; ndA[n] = -1; ndB[n] = -1; ndSib[n] = -1; ndVal[n] = tokNum[tokenCursor];
       psVal[valTop] = n; valTop = valTop + 1;
-      tc = tc + 1;
+      tokenCursor = tokenCursor + 1;
       expectVal = 0;
       continue;
     }
     if (k === T_CELL) {
-      const r1 = tokNum[tc];
-      const c1 = tokPos[tc];
-      tc = tc + 1;
-      if (tokKind[tc] === T_COLON) { // A1:B2 range primary (corners normalized)
-        if (tokKind[tc + 1] !== T_CELL) return -1;
-        tc = tc + 1;
-        let r2 = tokNum[tc];
-        let c2 = tokPos[tc];
-        tc = tc + 1;
+      const r1 = tokNum[tokenCursor];
+      const c1 = tokPos[tokenCursor];
+      tokenCursor = tokenCursor + 1;
+      if (tokKind[tokenCursor] === T_COLON) { // A1:B2 range primary (corners normalized)
+        if (tokKind[tokenCursor + 1] !== T_CELL) return -1;
+        tokenCursor = tokenCursor + 1;
+        let r2 = tokNum[tokenCursor];
+        let c2 = tokPos[tokenCursor];
+        tokenCursor = tokenCursor + 1;
         let a = r1;
         let b = c1;
         if (r2 < a) { const tmp = a; a = r2; r2 = tmp; }
@@ -418,8 +397,8 @@ function parseSub(op0: number, val0: number): number {
       continue;
     }
     if (k === T_FUNC) {
-      const fid = tokNum[tc];
-      tc = tc + 1;
+      const fid = tokNum[tokenCursor];
+      tokenCursor = tokenCursor + 1;
       if (fid === F_LET || fid === F_LAMBDA) { // special forms own their parens
         const n = fid === F_LET ? parseLet(opTop, valTop) : parseLambda(opTop, valTop);
         if (n < 0) return -1;
@@ -428,8 +407,8 @@ function parseSub(op0: number, val0: number): number {
         expectVal = 0;
         continue;
       }
-      if (tokKind[tc] !== T_LP) return -1; // tokenizer contract: FUNC implies (
-      tc = tc + 1;
+      if (tokKind[tokenCursor] !== T_LP) return -1; // tokenizer contract: FUNC implies (
+      tokenCursor = tokenCursor + 1;
       if (opTop >= PS_MAX) return -1;
       psOp[opTop] = O_CALL; psAux[opTop] = fid; psBase[opTop] = valTop; psPend[opTop] = 0;
       opTop = opTop + 1;
@@ -438,11 +417,11 @@ function parseSub(op0: number, val0: number): number {
     }
     if (k === T_IDENT) {
       // LET/LAMBDA variable: bare reference or call of a LAMBDA-valued binding
-      const id = internName(tokPos[tc], tokPos[tc] + tokLen[tc]);
+      const id = internName(tokPos[tokenCursor], tokPos[tokenCursor] + tokLen[tokenCursor]);
       if (id < 0) return -1;
-      tc = tc + 1;
-      if (tokKind[tc] === T_LP) {
-        tc = tc + 1;
+      tokenCursor = tokenCursor + 1;
+      if (tokKind[tokenCursor] === T_LP) {
+        tokenCursor = tokenCursor + 1;
         if (astCount >= AST_MAX || opTop >= PS_MAX) return -1;
         const nn = astCount;
         astCount = astCount + 1;
@@ -464,7 +443,7 @@ function parseSub(op0: number, val0: number): number {
       if (opTop >= PS_MAX) return -1;
       psOp[opTop] = O_LP; psBase[opTop] = valTop; psPend[opTop] = 0;
       opTop = opTop + 1;
-      tc = tc + 1;
+      tokenCursor = tokenCursor + 1;
       expectVal = 1;
       continue;
     }
@@ -496,7 +475,7 @@ function parseSub(op0: number, val0: number): number {
       if (mk === O_LP) {
         if (valTop !== psBase[opTop - 1] + 1) return -1; // "()" / "(,)" / "(a,b)"
         opTop = opTop - 1;
-        tc = tc + 1;
+        tokenCursor = tokenCursor + 1;
         expectVal = 0;
         continue;
       }
@@ -519,7 +498,7 @@ function parseSub(op0: number, val0: number): number {
         opTop = opTop - 1;
         valTop = vb;
         psVal[valTop] = n; valTop = valTop + 1;
-        tc = tc + 1;
+        tokenCursor = tokenCursor + 1;
         expectVal = 0;
         continue;
       }
@@ -555,7 +534,7 @@ function parseSub(op0: number, val0: number): number {
           if (valTop === psBase[m]) return -1; // empty arg: "F(,x)" / "F(,)"
           if (psPend[m] !== 0 && valTop === psPend[m] - 1) return -1; // double comma
           psPend[m] = valTop + 1;
-          tc = tc + 1;
+          tokenCursor = tokenCursor + 1;
           expectVal = 1;
           continue;
         }
@@ -568,10 +547,10 @@ function parseSub(op0: number, val0: number): number {
         if (opTop >= PS_MAX) return -1;
         psOp[opTop] = O_NEG;
         opTop = opTop + 1;
-        tc = tc + 1;
+        tokenCursor = tokenCursor + 1;
         continue; // still in operand position
       }
-      if (k === T_PLUS) { tc = tc + 1; continue; } // unary plus is transparent
+      if (k === T_PLUS) { tokenCursor = tokenCursor + 1; continue; } // unary plus is transparent
       return -1; // operator where an operand must be ("=1+*2")
     }
     let prec = 0;
@@ -614,7 +593,7 @@ function parseSub(op0: number, val0: number): number {
     psOp[opTop] = k;
     opTop = opTop + 1;
     expectVal = 1;
-    tc = tc + 1;
+    tokenCursor = tokenCursor + 1;
   }
   // terminator (END / enclosing COMMA or RP / stray): reduce, validate one value
   while (opTop > opBase) {
@@ -643,17 +622,17 @@ function parseSub(op0: number, val0: number): number {
   return psVal[valTop - 1]; // stack tops are locals — nothing to restore
 }
 
-/** Parse a whole formula (tc must be 0): one expression, fully consumed. */
 function parseFormula(): number {
+  tokenCursor = 0;
   const root = parseSub(0, 0);
   if (root < 0) return -1;
-  if (tokKind[tc] !== T_END) return -1;
+  if (tokKind[tokenCursor] !== T_END) return -1;
   return root;
 }
 
 // (LET/LAMBDA helpers only — cold paths, the wrapper tax is irrelevant there)
 function peekKind(): number {
-  return tokKind[tc];
+  return tokKind[tokenCursor];
 }
 
 // LET(name, value, [name, value]..., body): children are N_NAME, expr, ..., expr.
@@ -661,7 +640,7 @@ function peekKind(): number {
 // pair; anything else parses as the body.
 function parseLet(op0: number, val0: number): number {
   if (peekKind() !== T_LP) return -1;
-  tc = tc + 1;
+  tokenCursor = tokenCursor + 1;
   const n = newNode(N_CALL);
   if (n < 0) return -1;
   ndA[n] = F_LET;
@@ -671,9 +650,9 @@ function parseLet(op0: number, val0: number): number {
   let body = -1;
   while (true) {
     if (peekKind() !== T_IDENT) return -1;
-    const id = internName(tokPos[tc], tokPos[tc] + tokLen[tc]);
+    const id = internName(tokPos[tokenCursor], tokPos[tokenCursor] + tokLen[tokenCursor]);
     if (id < 0) return -1;
-    tc = tc + 1;
+    tokenCursor = tokenCursor + 1;
     const nn = newNode(N_NAME);
     if (nn < 0) return -1;
     ndA[nn] = id;
@@ -681,24 +660,24 @@ function parseLet(op0: number, val0: number): number {
     else ndSib[prev] = nn;
     prev = nn;
     if (peekKind() !== T_COMMA) return -1;
-    tc = tc + 1;
+    tokenCursor = tokenCursor + 1;
     const val = parseSub(op0, val0);
     if (val < 0) return -1;
     ndSib[prev] = val;
     prev = val;
     pairs = pairs + 1;
     if (peekKind() !== T_COMMA) return -1; // a body is required after every value
-    tc = tc + 1;
+    tokenCursor = tokenCursor + 1;
     // a bare ident followed by another ',' begins the next pair; anything
     // else (ident+other, literal, call, nested LET...) parses as the body
-    if (peekKind() === T_IDENT && tokKind[tc + 1] === T_COMMA) continue;
+    if (peekKind() === T_IDENT && tokKind[tokenCursor + 1] === T_COMMA) continue;
     body = parseSub(op0, val0);
     break;
   }
   if (body < 0) return -1;
   ndSib[prev] = body;
   if (peekKind() !== T_RP) return -1;
-  tc = tc + 1;
+  tokenCursor = tokenCursor + 1;
   ndB[n] = first;
   ndVal[n] = pairs;
   return n;
@@ -707,7 +686,7 @@ function parseLet(op0: number, val0: number): number {
 // LAMBDA(param, ..., body): children are N_NAME params ..., body last.
 function parseLambda(op0: number, val0: number): number {
   if (peekKind() !== T_LP) return -1;
-  tc = tc + 1;
+  tokenCursor = tokenCursor + 1;
   const n = newNode(N_CALL);
   if (n < 0) return -1;
   ndA[n] = F_LAMBDA;
@@ -717,9 +696,9 @@ function parseLambda(op0: number, val0: number): number {
   let body = -1;
   while (true) {
     if (peekKind() !== T_IDENT) return -1;
-    const id = internName(tokPos[tc], tokPos[tc] + tokLen[tc]);
+    const id = internName(tokPos[tokenCursor], tokPos[tokenCursor] + tokLen[tokenCursor]);
     if (id < 0) return -1;
-    tc = tc + 1;
+    tokenCursor = tokenCursor + 1;
     const pn = newNode(N_NAME);
     if (pn < 0) return -1;
     ndA[pn] = id;
@@ -728,22 +707,21 @@ function parseLambda(op0: number, val0: number): number {
     prev = pn;
     pc = pc + 1;
     if (peekKind() !== T_COMMA) return -1;
-    tc = tc + 1;
+    tokenCursor = tokenCursor + 1;
     // a bare ident followed by another ',' is the next param; else it's the body
-    if (peekKind() === T_IDENT && tokKind[tc + 1] === T_COMMA) continue;
+    if (peekKind() === T_IDENT && tokKind[tokenCursor + 1] === T_COMMA) continue;
     body = parseSub(op0, val0);
     break;
   }
   if (body < 0) return -1;
   ndSib[prev] = body;
   if (peekKind() !== T_RP) return -1;
-  tc = tc + 1;
+  tokenCursor = tokenCursor + 1;
   ndB[n] = first;
   ndVal[n] = pc;
   return n;
 }
 
-// ---------------- dependency graph (set-time only) ----------------------------
 function growEdges(need: number): void {
   let cap = edgeCap * 2 + 1024;
   while (cap < edgeTop + need) cap = cap * 2 + 1024;
@@ -874,7 +852,6 @@ function markDirty(seed: number): void {
   }
 }
 
-// ---------------- evaluator: frame machine (R8) --------------------------------
 // Replaces the recursive evalCell/evalNode/evalCall/aggArg evaluator. Why:
 // every scriptc call site boxes — sc_f_ wrappers return a heap ptr and run
 // scr_union_release on args (see core.lib.ll) — which taxed the recursive
@@ -928,7 +905,6 @@ const bindKind = new Uint8Array(BIND_MAX); // 0 number · 1 lambda — u8 so ===
 const ctxSave = new Float64Array(FR_MAX); // bindBase per open cell context
 const LAMBDA_DEPTH_CAP = 200;
 
-// ---------------- workbook API -------------------------------------------------
 export function wbInit(rows: number, cols: number): number {
   NROWS = rows;
   NCOLS = cols;
@@ -996,7 +972,6 @@ export function wbGet(idx: number): number {
 export function wbSetFormula(idx: number, formula: Uint8Array): number {
   const nt = tokenize(formula, formula.length);
   if (nt < 0) return failFormula(idx);
-  tc = 0;
   const root = parseFormula();
   if (root < 0) return failFormula(idx);
   removeDeps(idx); // drop the previous formula's reads, if any
@@ -1887,7 +1862,6 @@ export function wbRecalcDirty(): number {
   return wbRecalc();
 }
 
-// ---------------- bench exports (boundary-free hot loops) ---------------------
 // TEMP probes (delete after diagnosis): cost of boxed-global accumulator vs
 // array-slot accumulator vs frame-array traffic, per iteration.
 
@@ -2074,7 +2048,6 @@ export function benchParse(times: number, formula: Uint8Array): number {
   while (i < times) {
     const nt = tokenize(formula, formula.length);
     if (nt < 0) return -1;
-    tc = 0;
     const root = parseFormula();
     if (root < 0) return -2;
     parseSink = root;
