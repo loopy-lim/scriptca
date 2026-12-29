@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.2 — 2026-12-29
+
+- Install `@unikit-bridge/scriptca` and run `scriptca`. The previous `@unikit-bridge/scriptcable` package and its CLI keep their old names.
+- New projects use `scriptc` 0.6.x and import host adapters from `@unikit-bridge/scriptca` subpaths.
+
 ### Changed
 - **0.1.1** — npm `0.1.0` staged publish wedged (`0.0.0-stage` only; empty `npm stage list`); republish as 0.1.1.
 
