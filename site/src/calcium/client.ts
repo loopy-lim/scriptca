@@ -37,5 +37,6 @@ export type CalcEngine = {
  */
 export async function createCalciumEngine(): Promise<CalcEngine> {
   const { createClient } = await import('./generated/browser');
-  return createClient({ wasmUrl: new URL('calcium.wasm', document.baseURI).href });
+  const wasmUrl = new URL(`${import.meta.env.BASE_URL}calcium.wasm`, window.location.origin).href;
+  return createClient({ wasmUrl });
 }

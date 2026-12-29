@@ -29,7 +29,7 @@ export function TargetRouter() {
           <div className="grid grid-cols-2 gap-2" role="group" aria-label={copy.targetLabel}>
             {copy.targets.map((target) => (
               <button key={target.id} type="button" aria-pressed={target.id === active.id} onClick={() => setSelectedId(target.id)}
-                className={cn('min-h-11 min-w-0 cursor-pointer rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium', target.id === active.id ? 'border-compute/40 bg-compute/10 text-compute' : 'border-border web:hover:bg-muted/60')}>
+                className={cn('min-h-11 min-w-0 cursor-pointer rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium web:transition-colors', target.id === active.id ? 'border-[var(--family-blue)] bg-site-band text-[var(--family-blue)]' : 'border-border web:hover:bg-muted/60')}>
                 {target.label}<span className="block font-mono text-[10px]">{target.kind}</span>
               </button>
             ))}

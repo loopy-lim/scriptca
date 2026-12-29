@@ -58,6 +58,10 @@ for (const { id } of presets) {
 }
 const html = files.find((f) => f.endsWith('index.html'));
 if (!html) throw new Error('site: dist/index.html missing');
+for (const docEntry of [join(dist, 'docs.html'), join(dist, 'docs', 'index.html')]) {
+  const content = await readFile(docEntry, 'utf8');
+  if (!content.includes('<div id="root">')) throw new Error(`site: invalid docs entry at ${docEntry}`);
+}
 const favicon = files.find((f) => f.endsWith('favicon.svg'));
 if (!favicon) throw new Error('site: dist/favicon.svg missing');
 

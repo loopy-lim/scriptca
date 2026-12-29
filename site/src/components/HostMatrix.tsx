@@ -32,9 +32,9 @@ export function HostMatrix() {
             aria-pressed={active}
             onClick={() => setFilter(item.id)}
             className={cn(
-              'rounded-md border px-3 py-1.5 font-mono text-xs web:transition-colors',
+              'min-h-9 cursor-pointer rounded-md border px-3 py-1.5 font-mono text-xs web:transition-colors',
               active
-                ? 'border-foreground bg-foreground text-background'
+                ? 'border-[#3056f5] bg-[#3056f5] text-white'
                 : 'border-border bg-background text-muted-foreground web:hover:bg-muted/60 web:hover:text-foreground',
             )}
           >
@@ -53,16 +53,16 @@ export function HostMatrix() {
       headerRight={filterBar}
     >
       <div className="web:overflow-x-auto rounded-xl border border-border">
-        <Table className="w-full min-w-[936px] text-sm">
+        <Table className="w-full min-w-[780px] text-sm">
           <TableHeader>
             <TableRow className="border-border bg-muted/50 web:hover:bg-muted/50">
-              <TableHead className="h-10 flex-none w-[280px] px-4 font-medium">
+              <TableHead className="h-10 flex-none w-[240px] px-4 font-medium">
                 {t.hosts.columns.host}
               </TableHead>
-              <TableHead className="h-10 flex-1 min-w-[424px] px-4 font-medium">
+              <TableHead className="h-10 flex-1 min-w-[340px] px-4 font-medium">
                 {t.hosts.columns.how}
               </TableHead>
-              <TableHead className="h-10 flex-none w-[232px] px-4 font-medium">
+              <TableHead className="h-10 flex-none w-[200px] px-4 font-medium">
                 {t.hosts.columns.verified}
               </TableHead>
             </TableRow>
@@ -70,13 +70,13 @@ export function HostMatrix() {
           <TableBody>
             {rows.map((row) => (
               <TableRow key={row.host} className="border-border">
-                <TableCell className="flex-none w-[280px] px-4 py-3 font-medium">
+                <TableCell className="flex-none w-[240px] px-4 py-3 font-medium">
                   {row.host}
                 </TableCell>
-                <TableCell className="flex-1 min-w-[424px] px-4 py-3 text-muted-foreground">
+                <TableCell className="flex-1 min-w-[340px] px-4 py-3 text-muted-foreground">
                   {row.how}
                 </TableCell>
-                <TableCell className="flex-none w-[232px] px-4 py-3 font-mono text-xs text-muted-foreground">
+                <TableCell className="flex-none w-[200px] px-4 py-3 font-mono text-xs text-muted-foreground">
                   {row.verified}
                 </TableCell>
               </TableRow>
@@ -85,7 +85,9 @@ export function HostMatrix() {
         </Table>
       </div>
       <details className="mt-5 max-w-xl rounded-xl border border-border p-4">
-        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-compute">{t.hosts.routerLink}</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-[var(--family-blue)]">
+          {t.hosts.routerLink}
+        </summary>
         <div className="mt-4"><TargetRouter /></div>
       </details>
     </Section>

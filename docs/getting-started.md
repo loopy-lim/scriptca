@@ -1,3 +1,5 @@
+← [Docs index](./README.md) · [한국어 문서 안내](./README.ko.md) · [Interactive web docs](https://scriptca.ll3.kr/docs?topic=quickstart)
+
 # Getting started
 
 Every command below was executed end-to-end on 2026-10-21 (macOS, Bun 1.4.3, clang via Xcode CLT) and the outputs shown are what you should see. If a step prints something else, check [troubleshooting.md](./troubleshooting.md).
@@ -136,7 +138,7 @@ Same expected outputs as Path A.
 | --- | --- | --- |
 | Node | `init demo --host node` (+ `npm i koffi` for plain Node; the typed addon works without it) | `bun start` / `node src/main.ts` |
 | Vite / web | `init demo --host vite` → `bun run dev` | browser: `createClient()` → WASM, no args needed |
-| Next.js | `init demo --host next` → server actions import the same client | see [README › Next.js](../README.md#nextjs--turbopack) |
+| Next.js | `init demo --host next` → server actions import the same client | see [Next.js: webpack vs Turbopack](./hosts.md#nextjs-webpack-vs-turbopack) |
 | React Native / Tauri / Lynx | `--host react-native` / `tauri` / `lynx` | prints a host README with the native linking recipe |
 
 All hosts import the same way:
@@ -170,7 +172,10 @@ Verified end-to-end (2026-10-21): Vite 6 dev+build, Next 16 webpack graph (build
 
 ## Where to go next
 
-- [README](../README.md) — architecture, per-host adapters, contract gate (CI)
-- [troubleshooting.md](./troubleshooting.md) — real errors and their fixes
+- [Host & CI integration](./hosts.md) — Vite, Next.js, Electron, Deno, Workers, React Native/Expo, Tauri, Lynx, and `scriptca diff --fail-on-breaking`
+- [Troubleshooting](./troubleshooting.md) — real errors and their fixes
 - [BENCHMARK.md](../BENCHMARK.md) — per-runtime performance and where the numbers come from
+- [Docs index](./README.md) · [한국어 문서 안내](./README.ko.md) — task-oriented guide map
 - `scriptca doctor` — diagnoses toolchain **and** the `@unikit-bridge/scriptca-client` link (repairs it)
+
+> **Looking for UniKit Engine?** UniKit Engine ([unikit.ll3.kr/engine](https://unikit.ll3.kr/engine) · [docs](https://unikit.ll3.kr/docs?topic=engine)) is an independent non-WebView macOS/Linux runtime for existing bare React Native apps — separate from `scriptca`, with no assumed compatibility.

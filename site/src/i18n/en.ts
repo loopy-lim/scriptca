@@ -3,11 +3,12 @@ import type { Dict } from './index';
 /** English dictionary — must mirror every key in `ko.ts`. */
 const en: Dict = {
   meta: {
-    title: 'scriptca — fast WASM workloads in TypeScript',
+    title: 'scriptca — fast WASM & native cores in TypeScript',
+    docsTitle: 'Docs — scriptca',
   },
   nav: {
-    why: 'Why scriptca?',
-    usage: 'Get started',
+    why: 'Why',
+    usage: 'Quick start',
     mainLabel: 'Main navigation',
     menu: 'Mobile menu',
     skip: 'Skip to content',
@@ -23,9 +24,57 @@ const en: Dict = {
   hero: {
     title1: 'One TS core.',
     title2: 'Web and server.',
-    sub: 'Write your calculations once in TypeScript. Compile them to WASM for the browser and a native library for your server.',
-    pixels: 'Image demo',
+    sub: 'Write shared compute logic once in TypeScript. Compile it to WebAssembly for browsers and a native library for servers with typed per-host clients.',
+    primaryCta: 'Start in docs',
+    pixels: 'Live demo',
     nextImage: 'Try another image',
+    facts: [
+      'Native default · WASM opt-in',
+      'Zero-config TS inference',
+      'CI contract diff gate',
+    ],
+    workbench: {
+      label: 'Real-world usage example',
+      tabs: [
+        {
+          id: 'core',
+          label: 'src/core.ts',
+          badge: '1 core',
+          code: `export function mandelbrotRgba(
+  width: number, height: number,
+  centerX: number, centerY: number,
+  scale: number, iterations: number,
+): Uint8Array {
+  // Same kernel compiled to browser WASM & Node native
+}`,
+        },
+        {
+          id: 'browser',
+          label: 'Browser',
+          badge: 'WASM drop-in',
+          code: `// Vite plugin routes existing import to WASM
+import { mandelbrotRgba } from './src/core';
+
+const rgba = mandelbrotRgba(
+  480, 270, -0.5, 0, 3.2, 200,
+);`,
+        },
+        {
+          id: 'server',
+          label: 'Bun / Node',
+          badge: 'Native .so / .node',
+          code: `import { createClient } from '@unikit-bridge/scriptca-client';
+
+const core = await createClient();
+const rgba = core.mandelbrotRgba(
+  480, 270, -0.5, 0, 3.2, 200,
+);`,
+        },
+      ],
+      buildCmd: 'scriptca build --target both',
+      previewLabel: 'Compiled kernel output',
+      verifyLink: 'Verify pixel parity',
+    },
     proofLabel: 'Measured in browser',
     wasmWins: 'faster in WASM',
     proofNote: 'Same TypeScript source · median of five runs · time per call, lower is better',
@@ -92,10 +141,10 @@ await integrateSignal(0, 1, 1e-13);`,
     sub: 'Share the same rules across browser and server without rewriting type declarations or runtime bindings.',
     items: [
       { title: 'Reuse the logic, not just the idea', body: 'Preview in browser WASM and generate files natively on the server. Keep one source for image processing, validation, or calculation.', link: 'See the pixel match' },
-      { title: 'Generate typed clients', body: 'Generate per-host clients from supported named exports, preserving parameter names, types, and JSDoc. No separate ABI declaration is needed on the default path.', link: 'Type inference and config' },
-      { title: 'Keep imports on supported bundlers', body: 'Vite and Next.js webpack can route existing core imports to the compiled client. On hosts such as Turbopack, import the generated package instead.', link: 'Drop-in support' },
+      { title: 'Generate typed clients', body: 'Generate per-host clients from supported named exports, preserving parameter names, types, and JSDoc. No separate ABI declaration is needed on the default path.', link: 'Type inference & config' },
+      { title: 'Keep imports on supported bundlers', body: 'Vite and Next.js webpack can route existing core imports to the compiled client. On hosts such as Turbopack, import the generated package instead.', link: 'Host integration guide' },
       { title: 'Catch API changes before release', body: 'Compare generated contracts in CI to reject removed exports and changed signatures. Test behavior separately.', link: 'CI contract checks' },
-      { title: 'Skip redundant builds', body: 'Watch rebuilds when the core changes; the build cache skips compilation when inputs stay the same. Doctor checks the toolchain and generated client link.', link: 'Development guide' },
+      { title: 'Skip redundant builds', body: 'Watch rebuilds when the core changes; the build cache skips compilation when inputs stay the same. Doctor checks the toolchain and generated client link.', link: 'Quick start & doctor' },
     ],
   },
   usage: {
@@ -136,11 +185,24 @@ await integrateSignal(0, 1, 1e-13);`,
     ],
     badHint: 'If you must cross the boundary, group several operations into one core function.',
     benchLink: 'See the measured numbers',
-    sourceGuide: 'Install from source and scaffold an app',
+    sourceGuide: 'Open Quick start docs',
+    tasksTitle: 'Browse docs by task',
+    tasksSub: 'Jump directly to the guide you need with copyable commands and host recipes.',
+    tasksAll: 'Open full docs',
+    tasks: [
+      { topic: 'quickstart' as const, title: 'Quick start', desc: 'Checkout build through init, doctor, build, and start' },
+      { topic: 'core-abi' as const, title: 'Core & ABI', desc: 'Zero-config inference, supported ABI types, scriptca.config.ts' },
+      { topic: 'hosts' as const, title: 'Host integration', desc: 'Vite, Next.js, Nuxt, Electron, RN, Deno, and Workers recipes' },
+      { topic: 'ci-contracts' as const, title: 'CI & contracts', desc: 'diff --fail-on-breaking, --watch, and doctor link repair' },
+      { topic: 'performance' as const, title: 'Performance', desc: 'Native/WASM call latencies, string costs, and client.batch()' },
+      { topic: 'troubleshooting' as const, title: 'Troubleshooting', desc: 'Verified fixes for postinstall, clang/zig, Turbopack, Android' },
+    ],
   },
   demo: {
     title: 'Same core, same result',
-    sub: 'Compare the WASM image with a reference rendered by the native Node build.',
+    sub: 'Compare the browser WASM image and spreadsheet outputs with the same compiled core.',
+    nextQuickstart: 'Add a core to your app',
+    nextHosts: 'Browse host recipes',
     run: 'Run',
     running: 'measuring…',
     result: 'Result',
@@ -228,7 +290,6 @@ const value = engine.wbGet(idx);`,
     retry: 'Retry',
     loading: 'Loading the demo',
   },
-
   hosts: {
     title: 'Runs wherever your app runs',
     sub: 'Bundler plugins or export conditions wire the compiled client.',
@@ -267,9 +328,42 @@ const value = engine.wbGet(idx);`,
     method: 'Current timings and how to reproduce them',
     tryLive: 'Run benchmarks in this browser',
   },
+  ecosystem: {
+    eyebrow: 'UniKit Family',
+    title: 'Running an existing bare React Native app on macOS or Linux?',
+    sub: 'scriptca and UniKit Engine belong to the UniKit family, but they are independent products at different layers.',
+    scriptcaBadge: 'This project',
+    scriptcaTitle: 'scriptca',
+    scriptcaBody: 'Compiles one TypeScript compute core into native libraries and WebAssembly with typed clients for web, server, and mobile hosts.',
+    scriptcaAction: 'Open scriptca docs',
+    engineBadge: 'Independent product',
+    engineTitle: 'UniKit Engine',
+    engineBody: 'A non-WebView macOS and Linux desktop runtime built for existing bare React Native applications.',
+    engineDisclaimer: 'If your app uses the mobile bridge, test calls to your compiled core separately on the desktop.',
+    engineProductLink: 'UniKit Engine overview',
+    engineDocsLink: 'Engine docs',
+    engineBoundaryLink: 'Compare the two tools',
+  },
+  docsPage: {
+    eyebrow: 'scriptca Docs',
+    title: 'Documentation',
+    sub: 'Task-oriented guides from writing your first core to wiring hosts, CI contract gates, and troubleshooting.',
+    searchPlaceholder: 'Filter topics…',
+    markdownSource: 'GitHub docs/',
+    tocLabel: 'Topics',
+    noResults: 'No matching topics.',
+    nextTitle: 'Next actions',
+  },
   footer: {
     tagline: 'One TypeScript core, every runtime.',
-    links: { github: 'GitHub', unikit: 'UniKit products', docs: 'Docs', benchmarks: 'Benchmarks' },
+    links: {
+      docs: 'Docs',
+      github: 'GitHub',
+      unikit: 'UniKit Portal',
+      engine: 'UniKit Engine',
+      engineDocs: 'Engine Docs',
+      benchmarks: 'Benchmarks',
+    },
     license: 'MIT License',
   },
   common: {

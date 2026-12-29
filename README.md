@@ -1,6 +1,8 @@
-English | [Korean](./README.ko.md)
+<p align="center">
+  <a href="https://scriptca.ll3.kr"><img src=".github/scriptca.svg" alt="scriptca — TypeScript to native + Wasm" width="100%" /></a>
+</p>
 
-# scriptca
+**English** · [한국어](./README.ko.md) · [Docs](https://scriptca.ll3.kr/docs) · [Demo](https://scriptca.ll3.kr/#demo)
 
 One **TypeScript** core → type-safe clients for **Bun, Node, Tauri, React Native, Lynx, Vite, and Next.js** — compiled by [Vercel scriptc](https://scriptc.dev) to a **native** library by default (`.lib.a` → `.so`/`.dylib`/`.dll`), with WASM as an opt-in fallback for browsers, with CI contracts that block breaking API changes.
 

@@ -1,6 +1,8 @@
-[English](./README.md) | Korean
+<p align="center">
+  <a href="https://scriptca.ll3.kr"><img src=".github/scriptca.svg" alt="scriptca — TypeScript를 네이티브와 Wasm으로 컴파일하기" width="100%" /></a>
+</p>
 
-# scriptca
+[English](./README.md) · **한국어** · [개발 문서](https://scriptca.ll3.kr/docs) · [데모](https://scriptca.ll3.kr/#demo)
 
 하나의 **TypeScript** 코어 → **Bun, Node, Tauri, React Native, Lynx, Vite, Next.js**용 타입 안전 클라이언트.
 [Vercel scriptc](https://scriptc.dev)가 **네이티브** 라이브러리(기본, `.lib.a` → `.so`/`.dylib`/`.dll`)로 컴파일하고, WASM은 브라우저용 선택 사항이며, CI 계약이 깨지는 API 변경을 막습니다.

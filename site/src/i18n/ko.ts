@@ -6,11 +6,12 @@ import type { HostCategory } from './types';
  */
 const ko = {
   meta: {
-    title: 'scriptca — TypeScript로 쓰는 빠른 WASM 계산',
+    title: 'scriptca — TypeScript로 쓰는 빠른 WASM · 네이티브 코어',
+    docsTitle: '문서 — scriptca',
   },
   nav: {
-    why: '왜 scriptca?',
-    usage: '시작 가이드',
+    why: '특징',
+    usage: '빠른 시작',
     mainLabel: '주요 메뉴',
     menu: '모바일 메뉴',
     skip: '본문 바로 가기',
@@ -26,9 +27,57 @@ const ko = {
   hero: {
     title1: '한 번 쓴 계산식,',
     title2: '웹과 서버에서.',
-    sub: 'TypeScript로 계산 로직을 작성하면 브라우저용 WASM과 서버용 네이티브 라이브러리를 만듭니다.',
-    pixels: '이미지 데모',
+    sub: 'TypeScript로 핵심 계산 로직을 작성하면 브라우저용 WASM과 서버용 네이티브 라이브러리, 호스트별 타입 클라이언트를 한 번에 만듭니다.',
+    primaryCta: '문서에서 시작하기',
+    pixels: '라이브 데모 보기',
     nextImage: '다른 그림 보기',
+    facts: [
+      '네이티브 기본 · WASM 선택',
+      '제로 설정 타입 추론',
+      'CI 계약 호환성 검사',
+    ],
+    workbench: {
+      label: '실사용 코드 예제',
+      tabs: [
+        {
+          id: 'core',
+          label: 'src/core.ts',
+          badge: '1 core',
+          code: `export function mandelbrotRgba(
+  width: number, height: number,
+  centerX: number, centerY: number,
+  scale: number, iterations: number,
+): Uint8Array {
+  // WASM과 네이티브가 실행하는 동일 커널
+}`,
+        },
+        {
+          id: 'browser',
+          label: '브라우저',
+          badge: 'WASM drop-in',
+          code: `// Vite 플러그인이 기존 import를 WASM에 연결
+import { mandelbrotRgba } from './src/core';
+
+const rgba = mandelbrotRgba(
+  480, 270, -0.5, 0, 3.2, 200,
+);`,
+        },
+        {
+          id: 'server',
+          label: 'Bun / Node',
+          badge: 'Native .so / .node',
+          code: `import { createClient } from '@unikit-bridge/scriptca-client';
+
+const core = await createClient();
+const rgba = core.mandelbrotRgba(
+  480, 270, -0.5, 0, 3.2, 200,
+);`,
+        },
+      ],
+      buildCmd: 'scriptca build --target both',
+      previewLabel: '실제 빌드 출력 미리보기',
+      verifyLink: '픽셀 검증 데모',
+    },
     proofLabel: '브라우저 실측',
     wasmWins: 'WASM이 더 빠름',
     proofNote: '같은 TypeScript 소스 · 5회 실행 중앙값 · 호출당 시간, 짧을수록 빠름',
@@ -96,9 +145,9 @@ await integrateSignal(0, 1, 1e-13);`,
     items: [
       { title: '같은 로직을 다시 쓰지 않습니다', body: '브라우저 미리보기는 WASM, 서버 파일 생성은 네이티브. 이미지, 검증 규칙, 계산 엔진의 소스는 하나로 유지합니다.', link: '픽셀 일치 데모' },
       { title: '타입이 있는 클라이언트를 생성합니다', body: '호환되는 named export에서 매개변수명, 타입, JSDoc을 읽어 호스트별 클라이언트를 만듭니다. 기본 경로에는 별도 ABI 선언이 필요 없습니다.', link: '타입 추론과 설정' },
-      { title: '지원 번들러에서는 기존 import를 유지합니다', body: 'Vite나 Next.js webpack의 드롭인 플러그인이 기존 core import를 컴파일된 클라이언트에 연결합니다. Turbopack 등에서는 생성 패키지를 직접 가져옵니다.', link: '드롭인 지원 범위' },
+      { title: '지원 번들러에서는 기존 import를 유지합니다', body: 'Vite나 Next.js webpack의 드롭인 플러그인이 기존 core import를 컴파일된 클라이언트에 연결합니다. Turbopack 등에서는 생성 패키지를 직접 가져옵니다.', link: '호스트별 연결 보기' },
       { title: '배포 전에 호환성 변경을 잡습니다', body: '생성된 계약을 CI에서 비교해 export 삭제나 시그니처 변경을 실패로 처리할 수 있습니다. 동작의 정확성은 별도 테스트로 확인합니다.', link: 'CI 계약 검사' },
-      { title: '개발 중 같은 빌드를 반복하지 않습니다', body: 'build --watch로 코어 편집을 따라가고, 변경이 없으면 빌드 캐시를 사용합니다. doctor로 도구와 생성 클라이언트 연결 상태를 확인합니다.', link: '개발 가이드' },
+      { title: '개발 중 같은 빌드를 반복하지 않습니다', body: 'build --watch로 코어 편집을 따라가고, 변경이 없으면 빌드 캐시를 사용합니다. doctor로 도구와 생성 클라이언트 연결 상태를 확인합니다.', link: '빠른 시작과 doctor' },
     ],
   },
   usage: {
@@ -139,11 +188,24 @@ await integrateSignal(0, 1, 1e-13);`,
     ],
     badHint: '경계를 넘어야 한다면 여러 작업을 하나의 코어 함수로 묶으세요.',
     benchLink: '수치 근거는 성능 섹션에서',
-    sourceGuide: '소스 설치와 앱 생성 가이드',
+    sourceGuide: '빠른 시작 문서 열기',
+    tasksTitle: '작업별 문서 바로가기',
+    tasksSub: '필요한 단계만 바로 열어 명령과 설정 스니펫을 복사하세요.',
+    tasksAll: '전체 문서 보기',
+    tasks: [
+      { topic: 'quickstart' as const, title: '빠른 시작', desc: '체크아웃 빌드부터 init · doctor · build · start 검증까지' },
+      { topic: 'core-abi' as const, title: '코어와 타입 추론', desc: '제로 설정 우선순위, 지원 ABI 타입, scriptca.config.ts' },
+      { topic: 'hosts' as const, title: '호스트별 연결', desc: 'Vite·Next.js·Nuxt·Electron·RN·Deno·Workers 설정' },
+      { topic: 'ci-contracts' as const, title: 'CI 계약과 진단', desc: 'diff --fail-on-breaking, --watch, doctor 복구' },
+      { topic: 'performance' as const, title: '성능과 경계 비용', desc: '네이티브/WASM 호출 지연, 문자열 비용, client.batch()' },
+      { topic: 'troubleshooting' as const, title: '문제 해결', desc: 'postinstall, clang/zig, Turbopack, Android 실제 오류 해결' },
+    ],
   },
   demo: {
     title: '같은 코어가 만드는 같은 결과',
-    sub: '브라우저 WASM과 Node 네이티브 빌드가 만든 픽셀을 비교하세요.',
+    sub: '브라우저 WASM과 Node 네이티브 빌드가 만든 픽셀과 수식 결과를 직접 확인하세요.',
+    nextQuickstart: '내 프로젝트에 코어 붙이기',
+    nextHosts: '호스트별 연결 보기',
     run: '실행',
     running: '측정 중…',
     result: '결과',
@@ -269,9 +331,42 @@ const value = engine.wbGet(idx);`,
     method: '이번 측정값과 재현 방법',
     tryLive: '내 브라우저에서 성능 비교하기',
   },
+  ecosystem: {
+    eyebrow: 'UniKit 제품군 안내',
+    title: '기존 bare React Native 앱을 macOS·Linux에서 실행하려는 경우',
+    sub: '코어를 컴파일할 때와 앱을 실행할 때 쓰는 도구가 다릅니다.',
+    scriptcaBadge: '이 프로젝트',
+    scriptcaTitle: 'scriptca',
+    scriptcaBody: 'TypeScript 계산 코어 하나를 네이티브 라이브러리와 WASM으로 컴파일하고, 웹·서버·모바일 호스트별 타입 클라이언트를 생성합니다.',
+    scriptcaAction: 'scriptca 문서 보기',
+    engineBadge: '독립 제품',
+    engineTitle: 'UniKit Engine',
+    engineBody: '기존 bare React Native 앱을 macOS와 Linux에서 웹뷰 없이 실행합니다.',
+    engineDisclaimer: '모바일 브리지를 사용하는 앱이라면 데스크톱에서도 코어를 호출할 수 있는지 따로 확인하세요.',
+    engineProductLink: 'UniKit Engine 소개',
+    engineDocsLink: 'Engine 문서',
+    engineBoundaryLink: '두 도구 비교',
+  },
+  docsPage: {
+    eyebrow: 'scriptca 문서',
+    title: '개발 문서',
+    sub: '코어 작성, 호스트 연결, CI 계약 검사, 문제 해결까지 작업 순서대로 찾으세요.',
+    searchPlaceholder: '문서 주제 필터…',
+    markdownSource: 'GitHub docs/',
+    tocLabel: '문서 목차',
+    noResults: '일치하는 주제가 없습니다.',
+    nextTitle: '다음 행동',
+  },
   footer: {
     tagline: '하나의 TypeScript 코어, 모든 런타임.',
-    links: { github: 'GitHub', unikit: 'UniKit 제품군', docs: '문서', benchmarks: '벤치마크' },
+    links: {
+      docs: '문서',
+      github: 'GitHub',
+      unikit: 'UniKit 포털',
+      engine: 'UniKit Engine',
+      engineDocs: 'Engine 문서',
+      benchmarks: '벤치마크',
+    },
     license: 'MIT License',
   },
   common: {

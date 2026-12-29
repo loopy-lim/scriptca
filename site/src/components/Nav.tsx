@@ -1,27 +1,46 @@
+import type { MouseEvent } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { Button, useUnikitTheme } from '@unikit-bridge/ui';
 import { useI18n } from '../i18n';
-import { DOCS_URL, GITHUB_URL } from '../site';
+import { useRouter } from '../router';
+import { DOCS_PATH, GITHUB_URL } from '../site';
 import { FamilyHeader } from './family-header';
+
+function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
+  return !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0;
+}
 
 export function Nav() {
   const { lang, setLang, t } = useI18n();
   const { colorScheme, toggleColorScheme } = useUnikitTheme();
+  const { page, goHome, goDocs } = useRouter();
+
+  const handleHomeNav = (hash?: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    goHome(hash);
+  };
+
+  const handleDocsNav = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    goDocs('overview');
+  };
+
   return (
     <FamilyHeader
       brand={
-        <a href="#top">
+        <a href="/" onClick={handleHomeNav('#top')}>
           <img src="/favicon.svg" width="30" height="30" alt="" />
           scriptca
         </a>
       }
       links={[
-        { href: '#demo', label: t.nav.demo },
-        { href: '#usage', label: t.nav.usage },
-        { href: '#benchmarks', label: t.nav.bench },
-        { href: '#why', label: t.nav.why },
-        { href: '#hosts', label: t.nav.hosts },
-        { href: DOCS_URL, label: t.nav.docs },
+        { href: '/#demo', label: t.nav.demo, onNavigate: handleHomeNav('#demo') },
+        { href: '/#usage', label: t.nav.usage, onNavigate: handleHomeNav('#usage') },
+        { href: '/#benchmarks', label: t.nav.bench, onNavigate: handleHomeNav('#benchmarks') },
+        { href: '/#hosts', label: t.nav.hosts, onNavigate: handleHomeNav('#hosts') },
+        { href: DOCS_PATH, label: t.nav.docs, active: page === 'docs', onNavigate: handleDocsNav },
       ]}
       github={GITHUB_URL}
       labels={t.nav}

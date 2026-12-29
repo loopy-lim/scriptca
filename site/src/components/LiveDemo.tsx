@@ -1,21 +1,14 @@
-import { Component, lazy, Suspense, type ReactNode } from 'react';
+import { Component, lazy, Suspense, type MouseEvent, type ReactNode } from 'react';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 
 import { Button } from '@unikit-bridge/ui';
 
 import { useI18n } from '../i18n';
+import { useRouter } from '../router';
+import { DOCS_PATH } from '../site';
 
-// The demo panels import the compiled core (WASM top-level await at module
-// load). Loading them lazily splits that module graph into its own chunk:
-// the page paints without it, a failed init (offline wasm, blocked fetch,
-// magic-word mismatch) is caught by the boundary below — shown as an error
-// card inside this shell instead of blanking the whole site.
 const DemoPanels = lazy(() => import('./LiveDemoPanels'));
 
-/**
- * Catches failures of the lazy chunk above — module init errors surface as
- * render-phase errors through React.lazy, so this boundary actually fires.
- */
 export class DemoErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
@@ -53,7 +46,6 @@ function DemoErrorCard() {
     <div className="rounded-lg border border-dashed border-border p-6">
       <p className="font-medium">{t.demo.errorTitle}</p>
       <p className="mt-1 text-sm text-muted-foreground">{t.demo.errorBody}</p>
-      {/* UniKit Button stacks children vertically — inline-flex row for icon+label */}
       <Button variant="outline" onPress={() => window.location.reload()} className="mt-4">
         <span className="inline-flex flex-row items-center gap-1.5">
           <RotateCcw className="size-3.5" />
@@ -66,6 +58,13 @@ function DemoErrorCard() {
 
 export function LiveDemo() {
   const { t } = useI18n();
+  const { goDocs } = useRouter();
+
+  const openTopic = (topic: 'quickstart' | 'hosts') => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    goDocs(topic);
+  };
 
   return (
     <section id="demo" className="family-demo" aria-labelledby="demo-title">
@@ -77,9 +76,22 @@ export function LiveDemo() {
             <DemoPanels />
           </Suspense>
         </DemoErrorBoundary>
-        <a href="#usage" className="play-next mt-3">
-          {t.hero.quickstartLabel} <ArrowRight size={16} aria-hidden />
-        </a>
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border/80 pt-3">
+          <a
+            href={`${DOCS_PATH}?topic=quickstart`}
+            onClick={openTopic('quickstart')}
+            className="play-next"
+          >
+            {t.demo.nextQuickstart} <ArrowRight size={16} aria-hidden />
+          </a>
+          <a
+            href={`${DOCS_PATH}?topic=hosts`}
+            onClick={openTopic('hosts')}
+            className="play-next"
+          >
+            {t.demo.nextHosts} <ArrowRight size={16} aria-hidden />
+          </a>
+        </div>
       </div>
     </section>
   );

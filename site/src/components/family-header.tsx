@@ -1,9 +1,16 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, type MouseEvent, type ReactNode } from 'react';
 import { ArrowUpRight, Menu } from 'lucide-react';
+
+export type HeaderLink = {
+  href: string;
+  label: string;
+  active?: boolean;
+  onNavigate?: (event: MouseEvent<HTMLAnchorElement>) => void;
+};
 
 type Props = {
   brand: ReactNode;
-  links: { href: string; label: string }[];
+  links: HeaderLink[];
   github: string;
   children: ReactNode;
   mobileTools?: ReactNode;
@@ -27,8 +34,13 @@ export function FamilyHeader({
       <div className="family-bar">
         {brand}
         <nav aria-label={labels.mainLabel} className="family-links">
-          {links.map(({ href, label }) => (
-            <a key={href} href={href}>
+          {links.map(({ href, label, active, onNavigate }) => (
+            <a
+              key={href}
+              href={href}
+              aria-current={active ? 'page' : undefined}
+              onClick={onNavigate}
+            >
               {label}
             </a>
           ))}
@@ -49,33 +61,37 @@ export function FamilyHeader({
               <Menu size={17} aria-hidden />
             </summary>
             <nav aria-label={labels.menu}>
-              {[...links, { href: github, label: 'GitHub' }].map(({ href, label }) => (
-                <a
-                  key={href}
-                  href={href}
-                  onClick={(event) => {
-                    if (!menu.current) return;
-                    menu.current.open = false;
-                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-                      menu.current.querySelector('summary')?.focus();
-                    } else if (href.startsWith('#')) {
-                      requestAnimationFrame(() => {
-                        const heading = document.querySelector<HTMLElement>(`${href} h2`);
-                        if (heading) {
-                          heading.tabIndex = -1;
-                          heading.focus({ preventScroll: true });
-                        }
-                      });
-                    }
-                  }}
-                >
-                  {label}
-                </a>
-              ))}
+              {[...links, { href: github, label: 'GitHub', active: false, onNavigate: undefined }].map(
+                ({ href, label, active, onNavigate }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={(event) => {
+                      if (onNavigate) onNavigate(event);
+                      if (!menu.current) return;
+                      menu.current.open = false;
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                        menu.current.querySelector('summary')?.focus();
+                      } else if (href.startsWith('#')) {
+                        requestAnimationFrame(() => {
+                          const heading = document.querySelector<HTMLElement>(`${href} h2`);
+                          if (heading) {
+                            heading.tabIndex = -1;
+                            heading.focus({ preventScroll: true });
+                          }
+                        });
+                      }
+                    }}
+                  >
+                    {label}
+                  </a>
+                ),
+              )}
               {mobileTools}
             </nav>
           </details>
-          <a className="family-github" href={github}>
+          <a className="family-github" href={github} target="_blank" rel="noreferrer">
             GitHub <ArrowUpRight size={16} aria-hidden />
           </a>
         </div>

@@ -1,3 +1,5 @@
+← [Docs index](./README.md) · [한국어 문서 안내](./README.ko.md) · [Interactive web docs](https://scriptca.ll3.kr/docs?topic=troubleshooting)
+
 # Troubleshooting
 
 Every entry here is a real error hit during development of scriptca itself, with the fix that resolved it.
@@ -239,3 +241,11 @@ scriptca doctor
 ```
 
 reports runtime, scriptc, clang/zig, and the `@unikit-bridge/scriptca-client` link state (and repairs the link when possible).
+
+---
+
+## Next actions
+
+- **Starting from scratch?** → [Getting started](./getting-started.md)
+- **Check your host or bundler setup** → [Host & CI integration](./hosts.md)
+- **Back to task index** → [Docs index](./README.md) · [한국어 문서 안내](./README.ko.md)

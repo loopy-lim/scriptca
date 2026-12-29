@@ -1,15 +1,11 @@
 /**
- * Post-build: mirror the compiled WASM next to the emitted JS chunk.
- *
- * The drop-in browser client probes module-relative first (the chunk lives
- * in dist/assets/), then the origin root. On hosts with catch-all/SPA
- * fallback (vite preview, Cloudflare Pages) the module-relative HEAD gets
- * a 200 HTML page — the probe trusts it and WebAssembly.compile() fails on
- * the index.html bytes. Placing a real copy at dist/assets/<name>.wasm
- * makes the first candidate correct on every static host; the root copy
- * stays as the fallback candidate.
+ * Post-build:
+ * 1. Mirror compiled WASM files next to emitted JS chunks (`dist/assets/`).
+ * 2. Mirror `dist/index.html` to `dist/docs.html` and `dist/docs/index.html`
+ *    so direct `/docs` and `/docs?topic=...` loads resolve cleanly with 200
+ *    on Cloudflare Pages, `vite preview`, and static hosts.
  */
-import { copyFile, readdir } from 'node:fs/promises';
+import { copyFile, mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const dist = join(import.meta.dirname, '..', 'dist');
@@ -23,3 +19,9 @@ for (const f of wasmFiles) {
   await copyFile(join(dist, f), join(assets, f));
   console.log(`postbuild: ${f} → assets/${f}`);
 }
+
+const indexHtml = join(dist, 'index.html');
+await copyFile(indexHtml, join(dist, 'docs.html'));
+await mkdir(join(dist, 'docs'), { recursive: true });
+await copyFile(indexHtml, join(dist, 'docs', 'index.html'));
+console.log('postbuild: index.html → docs.html, docs/index.html');

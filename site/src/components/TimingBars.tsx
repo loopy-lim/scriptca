@@ -7,8 +7,8 @@ export function TimingBars({ timings }: { timings: Timings }) {
   const { t, lang } = useI18n();
   const scale = Math.max(timings.wasm, timings.js, 0.001);
   const lanes = [
-    { id: 'wasm', label: t.demo.wasmTime, time: timings.wasm, calls: timings.wasmCalls, bar: 'bg-compute' },
-    { id: 'js', label: t.demo.jsTime, time: timings.js, calls: timings.jsCalls, bar: 'bg-muted-foreground' },
+    { id: 'wasm', label: t.demo.wasmTime, time: timings.wasm, calls: timings.wasmCalls, bar: 'bg-[var(--family-blue)]' },
+    { id: 'js', label: t.demo.jsTime, time: timings.js, calls: timings.jsCalls, bar: 'bg-muted-foreground/60' },
   ];
 
   return (
