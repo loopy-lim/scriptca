@@ -12,7 +12,7 @@ Interactive web docs & live demos: **[scriptca.ll3.kr/docs](https://scriptca.ll3
 
 | What you want to do | Guide | What you get |
 | --- | --- | --- |
-| Build and run your first native or WASM core | [Getting started](./getting-started.md) | End-to-end verified commands from a checkout (`init`, `doctor`, `build`, `start`) and post-publish npm flow |
+| Build and run your first native or WASM core | [Getting started](./getting-started.md) | Run `init`, `doctor`, `build` and `start` using the npm package or a local checkout |
 | Connect a framework, bundler, or runtime | [Host & CI integration](./hosts.md) | Setup for Vite, Next.js (webpack & Turbopack), Astro/SvelteKit/Nuxt/SolidStart, Electron, Deno, Cloudflare Workers, React Native/Expo, Tauri, Lynx, and CI contract diffs |
 | Fix an install, compile, linker, or bundler error | [Troubleshooting](./troubleshooting.md) | Real errors encountered in development and their verified fixes |
 | Inspect call latency and boundary costs | [BENCHMARK.md](../BENCHMARK.md) | Measured native N-API, `bun:ffi`, browser WASM, string marshaling, and `batch()` numbers |

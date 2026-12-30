@@ -81,13 +81,13 @@ const rgba = core.mandelbrotRgba(
     proofLabel: '브라우저 실측',
     wasmWins: 'WASM이 더 빠름',
     proofNote: '같은 TypeScript 소스 · 5회 실행 중앙값 · 호출당 시간, 짧을수록 빠름',
-    quickstartLabel: '소스에서 시작하기',
-    quickstart: `git clone https://github.com/loopy-lim/scriptca
-cd scriptca
+    quickstartLabel: 'npm에서 시작하기',
+    quickstart: `bunx --bun @unikit-bridge/scriptca@0.1.2 init demo --host bun
+cd demo
 bun install
 bun run build
-bun run --filter @scriptca/site dev`,
-    quickstartNote: 'Bun과 네이티브 빌드 도구를 준비하고 데모를 로컬에서 실행하세요. scriptca CLI는 아직 npm에 공개되지 않았습니다.',
+bun start`,
+    quickstartNote: 'Bun과 clang 또는 cc가 필요합니다. 실행하면 터미널에 {"sum":42,"hi":"hello, bun"}이 출력됩니다.',
     router: {
       header: 'src/core.ts → 타깃 라우팅',
       badge: '1 core · N hosts',
@@ -193,7 +193,7 @@ await integrateSignal(0, 1, 1e-13);`,
     tasksSub: '필요한 단계만 바로 열어 명령과 설정 스니펫을 복사하세요.',
     tasksAll: '전체 문서 보기',
     tasks: [
-      { topic: 'quickstart' as const, title: '빠른 시작', desc: '체크아웃 빌드부터 init · doctor · build · start 검증까지' },
+      { topic: 'quickstart' as const, title: '빠른 시작', desc: '공개 CLI로 앱 생성부터 빌드와 첫 호출까지' },
       { topic: 'core-abi' as const, title: '코어와 타입 추론', desc: '제로 설정 우선순위, 지원 ABI 타입, scriptca.config.ts' },
       { topic: 'hosts' as const, title: '호스트별 연결', desc: 'Vite·Next.js·Nuxt·Electron·RN·Deno·Workers 설정' },
       { topic: 'ci-contracts' as const, title: 'CI 계약과 진단', desc: 'diff --fail-on-breaking, --watch, doctor 복구' },

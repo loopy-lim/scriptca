@@ -180,7 +180,7 @@ Deno enables the `node` export condition itself. The generated manifest therefor
 
 ### Deno tries to fetch `@unikit-bridge/scriptca/*` from the npm registry
 
-The generated client imports `@unikit-bridge/scriptca/core/wasm` + `/wasi` by bare specifier, resolved by walking up `node_modules`. Inside this monorepo that resolves via the assembled package / workspace install. In a standalone project, recording `@unikit-bridge/scriptca-client` as a `file:` dependency (what `scriptca init` does) is not enough on its own — the `deno.js` flavor itself imports those core subpaths, so **`@unikit-bridge/scriptca` must also be installed** in the project's `node_modules` (npm after publish, or `--from` / workspace while developing here).
+The generated client imports `@unikit-bridge/scriptca/core/wasm` + `/wasi` by bare specifier, resolved by walking up `node_modules`. Inside this monorepo that resolves via the assembled package / workspace install. In a standalone project, recording `@unikit-bridge/scriptca-client` as a `file:` dependency (what `scriptca init` does) is not enough on its own — the `deno.js` flavor itself imports those core subpaths, so **`@unikit-bridge/scriptca` must also be installed** in the project's `node_modules` (from npm, or via `--from` / workspace while developing here).
 
 ## Cloudflare Workers
 

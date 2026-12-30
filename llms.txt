@@ -1,6 +1,6 @@
 # scriptca
 
-> 하나의 TypeScript 코어를 네이티브 라이브러리(기본) 또는 WASM(브라우저 선택)으로 컴파일해 Bun·Node·Deno·Tauri·React Native·Lynx·Workers·Vite·Next.js용 타입 안전 클라이언트로 내주는 도구예요. 컴파일러는 Vercel scriptc, 발행물은 단일 패키지 `@unikit-bridge/scriptca`(0.1.1 — 아직 npm 미게시, 2026-11-16 기준).
+> 하나의 TypeScript 코어를 네이티브 라이브러리(기본) 또는 WASM(브라우저 선택)으로 컴파일해 Bun·Node·Deno·Tauri·React Native·Lynx·Workers·Vite·Next.js용 타입 안전 클라이언트로 내주는 도구예요. 컴파일러는 Vercel scriptc, npm 패키지는 `@unikit-bridge/scriptca@0.1.2`입니다.
 
 ## 핵심 규칙
 
@@ -12,6 +12,7 @@
 
 ## CLI·전제 조건
 
+- `bunx --bun @unikit-bridge/scriptca@0.1.2 init demo --host bun`으로 프로젝트를 만듭니다. `cd demo && bun install && bun run doctor && bun run build && bun start`를 실행하면 `{"sum":42,"hi":"hello, bun"}`이 출력됩니다.
 - `scriptca init` · `build`(`--watch` 감시) · `diff --fail-on-breaking`(CI 계약 게이트) · `doctor`(링크·툴체인 복구).
 - Bun ≥ 1.2 + clang(또는 cc). zig 0.13.x는 wasm·android 타깃에만 필요하고 없으면 첫 빌드가 캐시에 자동 설치해요. 코드젠 CLI는 Bun에서 실행되지만 생성물 런타임에는 Bun이 필요 없어요.
 

@@ -2,15 +2,24 @@
 
 # Getting started
 
-Every command below was executed end-to-end on 2026-10-21 (macOS, Bun 1.4.3, clang via Xcode CLT) and the outputs shown are what you should see. If a step prints something else, check [troubleshooting.md](./troubleshooting.md).
+Start with the published CLI, or build the toolchain locally if you are developing Scriptca. If a step fails, check [troubleshooting.md](./troubleshooting.md).
 
 **Requirements:** [Bun](https://bun.sh) ≥ 1.2 · clang (macOS: `xcode-select --install`, Linux: `sudo apt install clang`) · Windows: [zig](https://ziglang.org) 0.13 (drives the linker; the typed N-API addon doesn't build there yet — the FFI fallback serves those hosts)
 
 ---
 
-## Path A — from a checkout of this repo (works today)
+## From npm
 
-The `@unikit-bridge/scriptca` package is not on npm yet, so point the scaffold at your checkout with `--from`.
+```bash
+bunx --bun @unikit-bridge/scriptca@0.1.2 init demo --host bun
+cd demo && bun install && bun run doctor && bun run build && bun start
+```
+
+Expected: `{"sum":42,"hi":"hello, bun"}`. No repository checkout is required.
+
+## From a local checkout
+
+Use `--from` to try changes to the CLI before publishing them.
 
 ### 1. Build the toolchain once
 
@@ -39,7 +48,7 @@ Created …/demo (host=bun)
   cd demo && bun install && bun run doctor && bun run build && bun start
 ```
 
-The scaffold pins `@unikit-bridge/scriptca` to your checkout via a `file:` dependency (plus bun `overrides`), so nothing from npm is needed. `src/core.ts` is your core; `src/main.ts` is the app:
+The scaffold uses a `file:` dependency and Bun `overrides` for `@unikit-bridge/scriptca`. Other dependencies still come from npm. `src/core.ts` is your core; `src/main.ts` is the app:
 
 ```ts
 // src/main.ts — created by init
@@ -116,19 +125,6 @@ bun run build && bun start     # {"sum":42,"hi":"hello, bun","mul":440}
 ```
 
 > `bun start` runs the build for you on changed sources; repeated builds with unchanged inputs are cache hits (~166 ms vs ~1 s cold).
-
----
-
-## Path B — from npm (after publish)
-
-Once `@unikit-bridge/scriptca` is on npm, steps 1–2 collapse to:
-
-```bash
-bunx @unikit-bridge/scriptca init demo --host bun
-cd demo && bun install && bun run doctor && bun run build && bun start
-```
-
-Same expected outputs as Path A.
 
 ---
 

@@ -12,7 +12,7 @@
 
 | 하려는 작업 | 문서 | 다루는 내용 |
 | --- | --- | --- |
-| 첫 네이티브·WASM 코어 빌드와 실행 | [Getting started](./getting-started.md) | 저장소 체크아웃 기준 끝까지 검증된 실행 순서(`init`, `doctor`, `build`, `start`)와 npm 배포 후 경로 |
+| 첫 네이티브·WASM 코어 빌드와 실행 | [Getting started](./getting-started.md) | npm 패키지 또는 저장소에서 시작해 `init`, `doctor`, `build`, `start` 실행 |
 | 프레임워크·번들러·런타임 연결 | [Host & CI integration](./hosts.md) | Vite, Next.js(webpack/Turbopack), Astro·SvelteKit·Nuxt·SolidStart, Electron, Deno, Cloudflare Workers, React Native/Expo, Tauri, Lynx 연결 및 CI 계약 검사 |
 | 설치·컴파일·링커·번들러 오류 해결 | [Troubleshooting](./troubleshooting.md) | 개발 중 실제로 발생한 오류 메시지와 검증된 해결책 |
 | 호출 지연과 경계 비용 확인 | [BENCHMARK.md](../BENCHMARK.md) | N-API 애드온, `bun:ffi`, 브라우저 WASM, 문자열 마샬링, `batch()` 실측 수치 |

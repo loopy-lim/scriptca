@@ -17,9 +17,7 @@ Inspired by [rustra](https://github.com/loopy-lim/rustra) (Rust core → multi-h
 **Every command below is verified end-to-end — with the output you should see at each step — in [docs/getting-started.md](./docs/getting-started.md).** Stuck? [docs/troubleshooting.md](./docs/troubleshooting.md) lists real errors and their fixes.
 
 ```bash
-# from this monorepo after bun install && bun run build
-bun packages/cli/dist/index.js init demo --host bun --from .
-# or once published: bunx @unikit-bridge/scriptca init demo --host bun
+bunx --bun @unikit-bridge/scriptca@0.1.2 init demo --host bun
 
 cd demo
 bun install

@@ -90,7 +90,7 @@ const koTopics: DocTopic[] = [
         table: {
           headers: ['하려는 작업', '바로 갈 문서', '결과물'],
           rows: [
-            ['로컬 체크아웃에서 첫 코어 빌드·실행', '빠른 시작', 'init → doctor → build → start 검증 경로'],
+            ['첫 코어 빌드·실행', '빠른 시작', 'init → doctor → build → start 검증 경로'],
             ['코어 함수 시그니처와 타입 제약 확인', '코어와 타입 추론', '제로 설정 추론 규칙과 scriptca.config.ts'],
             ['Vite·Next.js·Electron·RN·Deno·Workers 연결', '호스트별 연결', '드롭인 플러그인 vs export 조건 경로'],
             ['CI에서 API 깨짐 차단과 상태 진단', 'CI 계약과 진단', 'contract.json diff · build --watch · doctor'],
@@ -103,13 +103,13 @@ const koTopics: DocTopic[] = [
         id: 'install-state',
         title: '2. 현재 배포 상태와 권장 흐름',
         body: [
-          '@unikit-bridge/scriptca CLI는 아직 npm 공개 전이므로, 지금 바로 실행하려면 저장소를 받아 한 번 빌드한 뒤 --from 옵션으로 앱을 스캐폴드합니다.',
+          'npm에 공개된 @unikit-bridge/scriptca@0.1.2로 앱을 만듭니다. CLI 자체를 수정할 때만 저장소를 빌드하고 --from 옵션을 사용하세요.',
           '툴체인과 CLI는 Bun ≥ 1.2에서 실행됩니다. 생성된 클라이언트는 Node, 브라우저, Deno, Cloudflare Workers, Electron, React Native 등에서 Bun 없이 동작합니다.',
         ],
       },
     ],
     nextActions: [
-      { kind: 'topic', topic: 'quickstart', label: '빠른 시작', hint: '저장소 체크아웃에서 첫 코어 실행하기' },
+      { kind: 'topic', topic: 'quickstart', label: '빠른 시작', hint: 'npm 패키지로 첫 코어 실행하기' },
       { kind: 'home', hash: '#demo', label: '라이브 데모 보기', hint: '브라우저 WASM과 Node 네이티브 픽셀 비교' },
       { kind: 'external', href: `${GITHUB_URL}/blob/main/docs/README.ko.md`, label: 'GitHub docs/README.ko.md', hint: '저장소 마크다운 문서 색인 열기' },
     ],
@@ -120,7 +120,7 @@ const koTopics: DocTopic[] = [
     navLabel: '빠른 시작',
     eyebrow: '5분 실행 경로',
     title: '첫 네이티브·WASM 코어 실행하기',
-    lead: '저장소 체크아웃에서 툴체인을 한 번 빌드하고, 별도 앱 폴더를 생성해 doctor → build → start까지 끝까지 확인합니다.',
+    lead: '공개 CLI로 앱을 만들고 네이티브 코어를 빌드해 첫 호출 결과를 확인합니다.',
     sections: [
       {
         id: 'requirements',
@@ -133,23 +133,12 @@ const koTopics: DocTopic[] = [
       },
       {
         id: 'path-a',
-        title: '2. 저장소 체크아웃에서 앱 만들기 (현재 동작 경로)',
-        body: [
-          '먼저 모노레포를 한 번 빌드해 조립된 @unikit-bridge/scriptca 패키지를 만듭니다.',
-        ],
+        title: '2. npm 패키지로 앱 만들기',
         code: [
           {
-            title: '1) 툴체인 빌드 (최초 1회)',
+            title: '터미널',
             lang: 'bash',
-            code: `git clone https://github.com/loopy-lim/scriptca
-cd scriptca
-bun install
-bun run build`,
-          },
-          {
-            title: '2) 새 앱 스캐폴드와 실행',
-            lang: 'bash',
-            code: `bun <checkout-path>/packages/cli/dist/index.js init demo --host bun --from <checkout-path>
+            code: `bunx --bun @unikit-bridge/scriptca@0.1.2 init demo --host bun
 cd demo
 bun install
 bun run doctor
@@ -187,16 +176,16 @@ client.dispose();`,
       },
       {
         id: 'path-b',
-        title: '4. npm 공개 후 경로',
-        body: [
-          '@unikit-bridge/scriptca가 npm에 배포된 뒤에는 체크아웃 빌드 없이 아래 한 줄로 바로 스캐폴드할 수 있습니다.',
-        ],
+        title: '4. 선택 사항: 로컬 CLI로 테스트하기',
+        body: ['CLI를 개발한다면 새 작업 폴더에서 저장소를 빌드한 뒤 --from으로 해당 버전을 지정하세요.'],
         code: [
           {
-            title: 'Terminal (npm 배포 후)',
+            title: '터미널',
             lang: 'bash',
-            code: `bunx @unikit-bridge/scriptca init demo --host bun
-cd demo && bun install && bun run doctor && bun run build && bun start`,
+            code: `git clone https://github.com/loopy-lim/scriptca
+(cd scriptca && bun install && bun run build)
+bun scriptca/packages/cli/dist/index.js init local-demo --host bun --from ./scriptca
+cd local-demo && bun install && bun run doctor && bun run build && bun start`,
           },
         ],
       },
@@ -489,7 +478,7 @@ scriptca build --watch`,
           headers: ['증상 / 오류 메시지', '원인과 해결'],
           rows: [
             ['Blocked 1 postinstall (scriptc)', 'package.json에 "trustedDependencies": ["scriptc"]를 추가하고 bun install을 다시 실행합니다.'],
-            ['@unikit-bridge/scriptca failed to resolve', 'npm 공개 전에는 저장소 빌드 후 --from <checkout-path> 옵션으로 스캐폴드하세요.'],
+            ['@unikit-bridge/scriptca failed to resolve', '앱 루트에서 bun add -d @unikit-bridge/scriptca@0.1.2를 실행하세요. --from을 썼다면 로컬 저장소의 빌드 결과도 확인하세요.'],
             ['Bun 1.4+ 업그레이드 후 워크스페이스 해석 실패', 'bunfig.toml에 [install] linker = "hoisted"를 유지하고 node_modules를 정리한 뒤 재설치합니다.'],
           ],
         },
@@ -599,7 +588,7 @@ const enTopics: DocTopic[] = [
         table: {
           headers: ['Task', 'Guide', 'What you get'],
           rows: [
-            ['Build and run your first core locally', 'Quick start', 'End-to-end checkout flow: init → doctor → build → start'],
+            ['Build and run your first core locally', 'Quick start', 'Run init → doctor → build → start'],
             ['Learn type inference and ABI limits', 'Core & ABI', 'Zero-config inference table and scriptca.config.ts'],
             ['Wire Vite, Next.js, Electron, RN, Deno, Workers', 'Host integration', 'Bundler drop-in plugins vs export-conditions path'],
             ['Block breaking API changes in CI', 'CI & contracts', 'contract.json diff, build --watch, and doctor'],
@@ -612,13 +601,13 @@ const enTopics: DocTopic[] = [
         id: 'install-state',
         title: '2. Current distribution status',
         body: [
-          '@unikit-bridge/scriptca is not published to npm yet. To run it today, build the monorepo once and scaffold an app with --from <checkout-path>.',
+          'Create an app with @unikit-bridge/scriptca@0.1.2 from npm. Use --from only to test a local build of the CLI.',
           'The codegen CLI runs on Bun ≥ 1.2. Generated clients run on Node, browsers, Deno, Cloudflare Workers, Electron, and React Native without requiring Bun at runtime.',
         ],
       },
     ],
     nextActions: [
-      { kind: 'topic', topic: 'quickstart', label: 'Quick start', hint: 'Build and run your first core from source' },
+      { kind: 'topic', topic: 'quickstart', label: 'Quick start', hint: 'Build and run your first core with the npm package' },
       { kind: 'home', hash: '#demo', label: 'Open live demo', hint: 'Compare browser WASM and native Node pixels' },
       { kind: 'external', href: `${GITHUB_URL}/blob/main/docs/README.md`, label: 'GitHub docs/README.md', hint: 'Browse the repository markdown docs index' },
     ],
@@ -629,7 +618,7 @@ const enTopics: DocTopic[] = [
     navLabel: 'Quick start',
     eyebrow: '5-minute setup',
     title: 'Build and run your first core',
-    lead: 'Build the workspace toolchain once, scaffold a standalone app outside the repo, and verify doctor → build → start end to end.',
+    lead: 'Create an app with the published CLI, build a native core and check the result of the first call.',
     sections: [
       {
         id: 'requirements',
@@ -642,21 +631,12 @@ const enTopics: DocTopic[] = [
       },
       {
         id: 'path-a',
-        title: '2. From a checkout of this repo (works today)',
-        body: ['Assemble the workspace packages once so packages/scriptca/dist exists, then scaffold with --from.'],
+        title: '2. Create an app from npm',
         code: [
           {
-            title: '1) Build the toolchain once',
+            title: 'Terminal',
             lang: 'bash',
-            code: `git clone https://github.com/loopy-lim/scriptca
-cd scriptca
-bun install
-bun run build`,
-          },
-          {
-            title: '2) Scaffold and run a standalone app',
-            lang: 'bash',
-            code: `bun <checkout-path>/packages/cli/dist/index.js init demo --host bun --from <checkout-path>
+            code: `bunx --bun @unikit-bridge/scriptca@0.1.2 init demo --host bun
 cd demo
 bun install
 bun run doctor
@@ -694,14 +674,16 @@ client.dispose();`,
       },
       {
         id: 'path-b',
-        title: '4. From npm (after publish)',
-        body: ['Once @unikit-bridge/scriptca is published to npm, steps 1–2 collapse to a single command:'],
+        title: '4. Optional: test a local CLI build',
+        body: ['If you are developing the CLI, start in a fresh directory. Build the checkout and point --from at it.'],
         code: [
           {
-            title: 'Terminal (post-publish)',
+            title: 'Terminal',
             lang: 'bash',
-            code: `bunx @unikit-bridge/scriptca init demo --host bun
-cd demo && bun install && bun run doctor && bun run build && bun start`,
+            code: `git clone https://github.com/loopy-lim/scriptca
+(cd scriptca && bun install && bun run build)
+bun scriptca/packages/cli/dist/index.js init local-demo --host bun --from ./scriptca
+cd local-demo && bun install && bun run doctor && bun run build && bun start`,
           },
         ],
       },
@@ -994,7 +976,7 @@ scriptca build --watch`,
           headers: ['Error / symptom', 'Fix'],
           rows: [
             ['Blocked 1 postinstall (scriptc)', 'Add "trustedDependencies": ["scriptc"] to package.json and re-run bun install.'],
-            ['@unikit-bridge/scriptca failed to resolve', 'Before npm publish, build the checkout first and scaffold with --from <checkout-path>.'],
+            ['@unikit-bridge/scriptca failed to resolve', 'Run bun add -d @unikit-bridge/scriptca@0.1.2 in the app root. If you used --from, check that the local checkout was built.'],
             ['Workspace imports break on Bun 1.4+', 'Keep linker = "hoisted" in bunfig.toml, remove node_modules, and re-run bun install.'],
           ],
         },

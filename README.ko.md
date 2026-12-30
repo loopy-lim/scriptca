@@ -16,9 +16,7 @@
 **아래 명령은 끝까지 실행해 검증됐습니다 — 각 단계에서 나와야 할 출력까지 [docs/getting-started.md](./docs/getting-started.md)에 정리**되어 있습니다. 막히면 [docs/troubleshooting.md](./docs/troubleshooting.md)에서 실제 에러와 해결법을 찾으세요.
 
 ```bash
-# 이 모노레포에서 bun install && bun run build 이후
-bun packages/cli/dist/index.js init demo --host bun --from .
-# npm 발행 후: bunx @unikit-bridge/scriptca init demo --host bun
+bunx --bun @unikit-bridge/scriptca@0.1.2 init demo --host bun
 
 cd demo
 bun install

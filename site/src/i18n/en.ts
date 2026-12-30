@@ -78,13 +78,13 @@ const rgba = core.mandelbrotRgba(
     proofLabel: 'Measured in browser',
     wasmWins: 'faster in WASM',
     proofNote: 'Same TypeScript source · median of five runs · time per call, lower is better',
-    quickstartLabel: 'Start from source',
-    quickstart: `git clone https://github.com/loopy-lim/scriptca
-cd scriptca
+    quickstartLabel: 'Start from npm',
+    quickstart: `bunx --bun @unikit-bridge/scriptca@0.1.2 init demo --host bun
+cd demo
 bun install
 bun run build
-bun run --filter @scriptca/site dev`,
-    quickstartNote: 'Use Bun and a native toolchain to run the demos locally. The scriptca CLI is not on npm yet.',
+bun start`,
+    quickstartNote: 'Use Bun and clang or cc. The demo prints {"sum":42,"hi":"hello, bun"} in your terminal.',
     router: {
       header: 'src/core.ts → target routing',
       badge: '1 core · N hosts',
@@ -190,7 +190,7 @@ await integrateSignal(0, 1, 1e-13);`,
     tasksSub: 'Jump directly to the guide you need with copyable commands and host recipes.',
     tasksAll: 'Open full docs',
     tasks: [
-      { topic: 'quickstart' as const, title: 'Quick start', desc: 'Checkout build through init, doctor, build, and start' },
+      { topic: 'quickstart' as const, title: 'Quick start', desc: 'Create an app with the published CLI, build it and make the first call' },
       { topic: 'core-abi' as const, title: 'Core & ABI', desc: 'Zero-config inference, supported ABI types, scriptca.config.ts' },
       { topic: 'hosts' as const, title: 'Host integration', desc: 'Vite, Next.js, Nuxt, Electron, RN, Deno, and Workers recipes' },
       { topic: 'ci-contracts' as const, title: 'CI & contracts', desc: 'diff --fail-on-breaking, --watch, and doctor link repair' },
