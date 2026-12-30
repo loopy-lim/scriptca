@@ -7,7 +7,7 @@
     "build": "scriptca build"
   },
   "devDependencies": {
-    "scriptc": "^0.6.0",
+    "scriptc": "^0.6.1",
     "@unikit-bridge/scriptca": "workspace:*"
   }
 }
