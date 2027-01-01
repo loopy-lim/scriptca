@@ -31,6 +31,14 @@ void scr_promise_settled_void(void) {}
 void scr_promise_settled_ref(void) {}
 void scr_promise_settled_now(void) {}
 int scr_promise_payload_truthy(void) { return 0; }
+void scr_async_spawn(void) {}
+void scr_promise_rejected_pending(void) {}
+void scr_fiber_promise(void) {}
+void scr_promise_fulfill_void(void) {}
+void scr_promise_release(void) {}
+void scr_promise_retain(void) {}
+void scr_dyn_promise_resolve_with(void) {}
+void scr_promise_await_settled(void) {}
 `;
 
 /**
