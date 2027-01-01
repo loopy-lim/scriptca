@@ -77,7 +77,7 @@ mkdirSync(work, { recursive: true });
 writeFileSync(join(work, 'main.cpp'), MAIN_CPP);
 writeFileSync(
   join(work, 'stubs.c'),
-  'void scr_promise_settled_void(void) {}\nvoid scr_promise_settled_ref(void) {}\nvoid scr_promise_settled_now(void) {}\nint scr_promise_payload_truthy(void) { return 0; }\n',
+  'void scr_promise_settled_void(void) {}\nvoid scr_promise_settled_ref(void) {}\nvoid scr_promise_settled_now(void) {}\nint scr_promise_payload_truthy(void) { return 0; }\nvoid scr_async_spawn(void) {}\nvoid scr_promise_rejected_pending(void) {}\nvoid scr_fiber_promise(void) {}\nvoid scr_promise_fulfill_void(void) {}\nvoid scr_promise_release(void) {}\nvoid scr_promise_retain(void) {}\nvoid scr_dyn_promise_resolve_with(void) {}\nvoid scr_promise_await_settled(void) {}\n',
 );
 
 const hostArchive = join(root, '.scriptca', 'calculator.lib.a');
